@@ -45,6 +45,46 @@ several pieces, the nerve draws one edge, and the loop they close is lost
 (Figure~\ref{fig:toy-bad}, left). The \emph{MultiNerve Mapper} keeps one
 edge per piece~\cite[Sec.~3]{carriere2018structure}.
 
+\subsection{Differential of a smooth map}
+
+\begin{definition}[{Differential~\cite[Ch.~3]{lee2013smooth}}]
+Let $M$ and $N$ be smooth manifolds and $f\colon M\to N$ differentiable.
+Write a tangent vector in $T_pM$ as the velocity $\gamma'(0)$ of a smooth
+curve $\gamma\colon(-1,1)\to M$ with $\gamma(0)=p$. The
+\emph{differential} (or \emph{tangent map}) at $p$ is the map
+\[
+  df_p\colon T_pM\longrightarrow T_{f(p)}N,\qquad
+  df_p\bigl(\gamma'(0)\bigr)=(f\circ\gamma)'(0).
+\]
+\end{definition}
+
+\begin{proposition}
+The map $df_p$ is well-defined and linear. Its rank equals the rank
+of $f$ at $p$.
+\end{proposition}
+
+\begin{proof}
+Choose charts $\phi=(x^1,\ldots,x^m)$ at $p$ and
+$\psi=(y^1,\ldots,y^n)$ at $f(p)$. Shrink the source chart so that $f$
+maps it into the target chart, and write $F=\psi\circ f\circ\phi^{-1}$.
+For a curve with coordinate velocity $v=(\phi\circ\gamma)'(0)$, the
+chain rule gives $(\psi\circ f\circ\gamma)'(0)=J_F(\phi(p))v$.
+Curves representing the same tangent vector have the same $v$ and
+therefore the same image velocity. In the coordinate bases
+$\{\partial/\partial x^i|_p\}_{i=1}^m$ and
+$\{\partial/\partial y^j|_{f(p)}\}_{j=1}^n$, the matrix of $df_p$ is
+\[
+  J_F(\phi(p))=
+  \left[\frac{\partial F^j}{\partial x^i}(\phi(p))\right]_
+  {\substack{1\le j\le n\\1\le i\le m}} .
+\]
+Matrix multiplication is linear. The rank of $f$ at $p$, computed from
+its coordinate Jacobian, is therefore
+$\dim\operatorname{im}(df_p)$~\cite[Ch.~4]{lee2013smooth}.
+Changing either chart induces an invertible change of basis, which
+preserves the rank.
+\end{proof}
+
 \subsection{The Reeb graph and Mapper as its approximation}
 \label{sec:reeb}
 
@@ -186,7 +226,10 @@ $E-V+1=1$ loop. With $\delta=0.25$, $V(\delta)=0.25>g\,r=0.14$, so
 condition~(2) of Theorem~\ref{thm:cmo} fails and yet the graph is right:
 the theorem is sufficient, not necessary.
 
-\paragraph{Theory (continuous circle).} The refined cover is good (its
+\paragraph{Theory (continuous circle).} Write the height as $\sin\theta$
+in the local angle coordinate $\theta$. Its differential sends $v$ to
+$v\cos\theta$, so the rank is zero at the two extrema and one elsewhere.
+The refined cover is good (its
 elements and their non-empty intersections are arcs), so by
 Theorem~\ref{thm:nerve} the nerve is homotopy equivalent to $S^1$. In
 staircase terms, the loop's span $2$ exceeds $\varepsilon$, so it is in
