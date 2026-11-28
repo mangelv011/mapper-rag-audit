@@ -9,9 +9,13 @@ import pytest
 
 from mapper_rag_audit.experiment import ExperimentRun, export_runs_csv, load_runs_csv
 from mapper_rag_audit.robustness import (
+    broken_ranks,
     difference_interval,
+    export_detections_csv,
     format_robustness_table,
+    load_detections_csv,
     read_break_events,
+    without_questions,
 )
 
 
@@ -120,3 +124,40 @@ def test_break_events_come_from_the_ingestions_named_in_the_runs(tmp_path):
     runs = [_run("a", 3, 2, 1), _run("b", 3, 2, 1), _run("a", 4, 0, 0)]
 
     assert read_break_events(tmp_path, runs) == [("mix", 3, "9"), ("mix", 3, "5")]
+
+
+def test_broken_ranks_give_the_position_of_each_broken_question():
+    rows = broken_ranks("mix", 3, {"a": ["q7", "q2", "q9"], "b": ["q9"]}, ["q9", "q2"])
+
+    assert rows == [
+        ("a", "mix", 3, "q2", 2),
+        ("a", "mix", 3, "q9", 3),
+        ("b", "mix", 3, "q2", None),
+        ("b", "mix", 3, "q9", 1),
+    ]
+
+
+def test_without_questions_recounts_runs_leaving_those_questions_out():
+    runs = [_run("a", 3, 2, 1, budget=15), _run("a", 3, 2, 2, budget=30), _run("a", 4, 0, 0)]
+    detections = [("a", "mix", 3, "q2", 16), ("a", "mix", 3, "q9", 15)]
+
+    kept = without_questions(runs, detections, {"q9"})
+
+    assert [(r.seed, r.budget, r.broken, r.detected) for r in kept] == [
+        (3, 15, 1, 0),
+        (3, 30, 1, 1),
+        (4, 15, 0, 0),
+    ]
+
+
+def test_without_questions_rejects_detections_from_another_run():
+    with pytest.raises(ValueError, match="do not match the runs"):
+        without_questions([_run("a", 3, 1, 1)], [("a", "mix", 3, "q2", 16)], set())
+
+
+def test_detections_csv_keeps_unranked_questions(tmp_path):
+    rows = [("a", "mix", 3, "q2", 16), ("b", "mix", 3, "q2", None)]
+
+    export_detections_csv(rows, tmp_path / "detections.csv")
+
+    assert load_detections_csv(tmp_path / "detections.csv") == rows

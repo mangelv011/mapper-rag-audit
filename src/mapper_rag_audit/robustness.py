@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import csv
 import json
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -61,6 +63,68 @@ def read_break_events(
         questions = json.loads(path.read_text(encoding="utf-8"))
         events += [(trap_type, seed, str(question)) for question in questions]
     return events
+
+
+Detection = tuple[str, str, int, str, int | None]  # selector, trap type, seed, question, rank
+
+
+def broken_ranks(
+    trap_type: str, seed: int, rankings: dict[str, Sequence[str]], broken: Sequence[str]
+) -> list[Detection]:
+    """Position (from 1) of each broken question in each ranking, or None if not ranked."""
+    rows = []
+    for selector, ranking in rankings.items():
+        position = {question: i for i, question in enumerate(ranking, 1)}
+        rows += [(selector, trap_type, seed, q, position.get(q)) for q in sorted(broken)]
+    return rows
+
+
+def export_detections_csv(detections: Sequence[Detection], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["selector", "trap_type", "seed", "question_id", "rank"])
+        writer.writerows(detections)
+
+
+def load_detections_csv(path: Path) -> list[Detection]:
+    with path.open(encoding="utf-8") as f:
+        return [
+            (
+                row["selector"],
+                row["trap_type"],
+                int(row["seed"]),
+                row["question_id"],
+                int(row["rank"]) if row["rank"] else None,
+            )
+            for row in csv.DictReader(f)
+        ]
+
+
+def without_questions(
+    runs: Sequence[ExperimentRun], detections: Sequence[Detection], excluded: set[str]
+) -> list[ExperimentRun]:
+    """Recount broken and detected questions of every run, leaving ``excluded`` out."""
+    ranks: dict[tuple[str, str, int], list[tuple[str, int | None]]] = {}
+    for selector, trap_type, seed, question, rank in detections:
+        ranks.setdefault((selector, trap_type, seed), []).append((question, rank))
+
+    def count(run: ExperimentRun, skip: set[str]) -> tuple[int, int]:
+        kept = [
+            rank
+            for question, rank in ranks.get((run.selector, run.trap_type, run.seed), [])
+            if question not in skip
+        ]
+        return len(kept), sum(rank is not None and rank <= run.budget for rank in kept)
+
+    result = []
+    for run in runs:
+        if count(run, set()) != (run.broken, run.detected):
+            raise ValueError(f"detections do not match the runs: {run.selector}, seed {run.seed}")
+        broken, detected = count(run, excluded)
+        rate = detected / broken if broken else float("nan")
+        result.append(replace(run, broken=broken, detected=detected, detection_rate=rate))
+    return result
 
 
 def format_robustness_table(
