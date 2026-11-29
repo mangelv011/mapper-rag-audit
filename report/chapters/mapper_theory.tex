@@ -115,10 +115,14 @@ $d_{\mathcal{I}}\bigl(\mathrm{Dg}(M_f),\mathrm{Dg}(M_{f'})\bigr)
 
 In words: a small change of the lens gives a small change of the graph's
 features. For a gomic of granularity at most $\varepsilon$ the paper
-relates the two distances by
-$d_\Delta(\mathrm{Dg}(\bar M_f),\mathrm{Dg}(\bar M_{f'}))\le\frac{\varepsilon}{2}+d_{\mathcal I}(\mathrm{Dg}(\bar M_f),\mathrm{Dg}(\bar M_{f'}))$
-and
-$d_\Delta(\mathrm{Dg}(M_f),\mathrm{Dg}(M_{f'}))\le\varepsilon+d_{\mathcal I}(\mathrm{Dg}(M_f),\mathrm{Dg}(M_{f'}))$~\cite[Thm.~5.2, Eqs.~(9)--(10)]{carriere2018structure}.
+relates the two distances
+by~\cite[Thm.~5.2, Eqs.~(9)--(10)]{carriere2018structure}
+\begin{align*}
+d_\Delta(\mathrm{Dg}(\bar M_f),\mathrm{Dg}(\bar M_{f'}))
+  &\le\tfrac{\varepsilon}{2}+d_{\mathcal I}(\mathrm{Dg}(\bar M_f),\mathrm{Dg}(\bar M_{f'})),\\
+d_\Delta(\mathrm{Dg}(M_f),\mathrm{Dg}(M_{f'}))
+  &\le\varepsilon+d_{\mathcal I}(\mathrm{Dg}(M_f),\mathrm{Dg}(M_{f'})).
+\end{align*}
 
 \begin{theorem}[{\cite[Thm.~7]{carriere2018statistical}}]
 \label{thm:cmo}
@@ -220,7 +224,7 @@ overlaps wide enough for neighbouring clusters to share points.
 \paragraph{From the circle to the corpus.} The SciFact graph uses the
 first principal component as lens, 15 intervals with $g=\frac12$, and
 average linkage with cosine distance cut at $0.27$. These choices were
-set on measurements (\#4), and the theorems above do not cover the
+set on measurements, and the theorems above do not cover the
 resulting graph.
 
 \emph{Gain.} $g=\frac12$ roughly halves the number of components against
@@ -235,7 +239,7 @@ SciFact: no chunk falls on one (the closest is $1.6\times10^{-6}$ away)
 and the nerve has no triangle; this is not guaranteed in general.
 
 \emph{Graph.} We use the ordinary Mapper graph as a practical choice:
-KeplerMapper builds it and the graph diff (\#5) compares nodes and edges.
+KeplerMapper builds it and the graph diff compares nodes and edges.
 It does not follow from the theorems, and $M_f$ can lose loops that
 $\bar M_f$ keeps.
 
@@ -249,4 +253,4 @@ join two topics; but the theorems assume single linkage.
 
 In short, the theorems explain what the cover and the overlap control, but
 they guarantee nothing about our graph; the stability of the selected regions is
-measured in the experiments (\#8). The method section gives the details.
+measured in the experiments. The method section gives the details.
