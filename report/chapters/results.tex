@@ -2,57 +2,57 @@
 \label{sec:results}
 
 Table~\ref{tab:main-results} and Figure~\ref{fig:main-experiment} show the
-detection rate of each selector. Across the 10-seed main experiment, at the
-5\% budget Mapper re-tested 17.5--22.5\% of target questions, while k-means
-re-tested 50.5--51.0\% and nearest neighbours re-tested 52.5--55.0\%.
-Table~\ref{tab:main-ties} shows how many questions are tied at each budget
-cut.
+detection rate of each selector. With 10 seeds and the 5\% budget, Mapper
+re-tested 17.5--22.5\% of the target questions, k-means 50.5--51.0\% and
+nearest neighbours 52.5--55.0\%. Table~\ref{tab:main-ties} shows how many
+questions are tied at each budget cut.
 
 \input{figures/main_results_table}
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/main_experiment.pdf}
-  \caption{Detection rate against budget for each trap type.}
+  \caption{Mean detection rate against budget for each trap type. The standard
+  deviations are in Table~\ref{tab:main-results}.}
   \label{fig:main-experiment}
 \end{figure}
 
 \subsection{Robustness over 100 seeds}
 \label{sec:robustness}
 
-The ten seeds above give few break events. We repeated the main experiment
-with seeds 0 to 99, same corpus, selectors and budgets, on one machine. We
-fixed the decision rule after seeing seeds 0 to 9 and before running seeds
-10 to 99: Mapper is worse than a baseline at a
-budget only if the 95\% bootstrap interval of the difference in pooled
-detection rate, resampling seeds, lies below zero.
-Table~\ref{tab:robustness} shows the counts and intervals. By this rule Mapper
-is worse than nearest neighbours and than k-means at the three budgets. The
-rule only defines worse; applying it mirrored, with the whole interval above
-zero, Mapper is above random at the three budgets.
+Ten seeds break few questions, so we repeated the experiment with seeds 0 to
+99 on one machine, with the same data, selectors and budgets. We fixed this
+rule after seeing seeds 0 to 9 and before running seeds 10 to 99: Mapper is
+\emph{worse} than a baseline at a budget only if the whole 95\% bootstrap
+interval (resampling seeds) of the difference in pooled detection rate is below
+zero. The rule only
+defines \emph{worse}; we read ``above'' by mirroring it (the whole interval
+above zero), which was not part of the rule fixed in advance.
+
+Table~\ref{tab:robustness} shows the result: at all three budgets Mapper is
+worse than nearest neighbours and k-means, and above random.
 
 \input{figures/robustness_table}
 
-Only ten distinct questions ever break, and three of them account for most
-break events. The intervals therefore describe these questions and this trap
-generator; they do not cover the choice of other questions. The traps are
-synthetic and built next to the correct chunk of each target, which may favour
-nearest neighbours. The comparison without edges and neighbour expansion was
-added after seeing the data. At budget 15 both variants find the same broken
-questions in every seed, hence the interval $[0, 0]$; the rest of their
-selections may differ. The interval reaches zero at budget
-30, and the graph structure gives a small gain at budget 60.
+\paragraph{Limits.}
+Only ten different questions ever break, and three of them account for most
+break events. The results therefore hold for these questions and this trap
+generator, and say nothing about other questions. The traps are synthetic and built next to
+each correct chunk, which may favour nearest neighbours.
 
-After the review of these results we ran one more check, also post hoc: we
-removed the break events of the three most frequent questions (1049, 1196 and
-1197), which leaves 85. Mapper stays worse than nearest neighbours and than
-k-means at the three budgets. Mapper is no longer clearly above random at
-budgets 15 and 30, where it finds 5 and 18 of the 85 events against 7 and 10
-for random and both intervals include zero; at budget 60 it stays above random
-(69 against 22). The interval of the gain from the graph structure at budget 60
-reaches zero. The advantage over random at the two smaller budgets therefore
-depends on those three questions.
+\paragraph{Two checks added after seeing the data.}
+First, we ran Mapper without edges and neighbours. At budget 15 both versions
+find the same broken questions in every seed (interval $[0,0]$), although the
+rest of their selections may differ. At budget 30 the interval reaches zero,
+and at budget 60 the graph adds a small gain.
 
-A full run on another machine can differ by a few counts: restricted to seeds
-0 to 9, this run finds 11 of 14 broken questions with Mapper at budget 60,
-where Table~\ref{tab:main-results} reports 12 of 14.
+Second, we removed the three most frequent questions (1049, 1196 and 1197),
+leaving 85 break events. Mapper is still worse than nearest neighbours and
+k-means. At budgets 15 and 30 it is no longer clearly above random (5 and 18
+events found, against 7 and 10; both intervals include zero), so that
+advantage depends on those three questions. At budget 60 it stays above random
+(69 against 22), but the gain from the graph is no longer clear.
+
+Another machine can give slightly different counts: for seeds 0 to 9, this run
+finds 11 of 14 broken questions with Mapper at budget 60, and
+Table~\ref{tab:main-results} reports 12 of 14.

@@ -34,8 +34,8 @@ STYLE = {
     "figure.figsize": (4.2, 4.2),
     "figure.dpi": 150,
     "savefig.bbox": "tight",
-    "font.size": 10,
-    "axes.titlesize": 11,
+    "font.size": 13,
+    "axes.titlesize": 16,
     "axes.spines.top": False,
     "axes.spines.right": False,
 }

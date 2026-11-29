@@ -10,8 +10,10 @@ $\mathrm{Dg}$ an extended persistence diagram and $d_\Delta$ the bottleneck
 distance~\cite{carriere2018statistical} (written $d_b$
 in~\cite{carriere2018structure}). The resolution $r$ is the interval
 length, the gain $g$ the overlap fraction and $\delta$ the clustering
-scale. We mark each claim as a \emph{theorem} (quoted with its
-hypotheses), a \emph{heuristic} or an \emph{observed} output of our code.
+scale. We label each claim as a \emph{theorem} (quoted with its
+hypotheses), a \emph{heuristic} or something \emph{observed} when running our
+code. In short, Mapper cuts the data into overlapping slices by the value of
+the lens, clusters each slice, and joins clusters that share points.
 
 \subsection{Construction and the nerve lemma}
 
@@ -40,9 +42,9 @@ non-empty finite intersection of its sets is contractible (a \emph{good}
 cover), then $X$ is homotopy equivalent to $N(\mathcal{U})$.
 \end{theorem}
 
-Mapper covers often break this hypothesis: two clusters can meet in
-several pieces, the nerve draws one edge, and the loop they close is lost
-(Figure~\ref{fig:toy-bad}, left). The \emph{MultiNerve Mapper} keeps one
+Mapper covers often fail this condition: two clusters can overlap in
+two or more pieces, the nerve draws only one edge, and the loop is lost
+(Figure~\ref{fig:toy-bad}, top). The \emph{MultiNerve Mapper} keeps one
 edge per piece~\cite[Sec.~3]{carriere2018structure}.
 
 \paragraph{Differential of a smooth map.}
@@ -136,12 +138,16 @@ $d_{\mathcal{I}}\bigl(\mathrm{Dg}(M_f),\mathrm{Dg}(M_{f'})\bigr)
 \le\|f-f'\|_\infty$.
 \end{theorem}
 
-A small change of the lens moves each feature little relative to the
-staircases. For a gomic of granularity at most $\varepsilon$ the paper
-relates the two distances by
-$d_\Delta(\mathrm{Dg}(\bar M_f),\mathrm{Dg}(\bar M_{f'}))\le\frac{\varepsilon}{2}+d_{\mathcal I}(\mathrm{Dg}(\bar M_f),\mathrm{Dg}(\bar M_{f'}))$
-and
-$d_\Delta(\mathrm{Dg}(M_f),\mathrm{Dg}(M_{f'}))\le\varepsilon+d_{\mathcal I}(\mathrm{Dg}(M_f),\mathrm{Dg}(M_{f'}))$~\cite[Thm.~5.2, Eqs.~(9)--(10)]{carriere2018structure}.
+In words: a small change of the lens moves each
+feature little, but features close to a staircase can appear or vanish. For a gomic of granularity at most $\varepsilon$ the paper
+relates the two distances
+by~\cite[Thm.~5.2, Eqs.~(9)--(10)]{carriere2018structure}
+\begin{align*}
+d_\Delta(\mathrm{Dg}(\bar M_f),\mathrm{Dg}(\bar M_{f'}))
+  &\le\tfrac{\varepsilon}{2}+d_{\mathcal I}(\mathrm{Dg}(\bar M_f),\mathrm{Dg}(\bar M_{f'})),\\
+d_\Delta(\mathrm{Dg}(M_f),\mathrm{Dg}(M_{f'}))
+  &\le\varepsilon+d_{\mathcal I}(\mathrm{Dg}(M_f),\mathrm{Dg}(M_{f'})).
+\end{align*}
 
 \begin{theorem}[{\cite[Thm.~7]{carriere2018statistical}}]
 \label{thm:cmo}
@@ -165,11 +171,10 @@ not known to satisfy them, so the rule is a default, not a guarantee.
 
 \subsection{Why a graph and not a clustering}
 
-A clustering is a partition. The Mapper graph adds \emph{neighbourhood}
-(an edge means two regions touch) and makes \emph{structural change}
-visible: after new data arrive, an edge can appear, a node can split or a
-loop can close, each in a specific region. Our selector re-tests the
-questions in those regions.
+A clustering only splits the data into groups. The Mapper graph also says which
+regions are \emph{neighbours} (an edge) and shows \emph{how the structure
+changes}: after new data arrive, an edge can appear, a node can split or a loop
+can close. Our selector re-tests the questions in those regions.
 
 \subsection{Worked example: a noisy circle}
 \label{sec:toy}
@@ -226,11 +231,11 @@ for the sample.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.48\textwidth]{figures/toy/07_bad_coarse.pdf}\hfill
-  \includegraphics[width=0.48\textwidth]{figures/toy/08_bad_no_overlap.pdf}
+  \includegraphics[width=0.6\textwidth]{figures/toy/07_bad_coarse.pdf}\\[4pt]
+  \includegraphics[width=0.6\textwidth]{figures/toy/08_bad_no_overlap.pdf}
   \caption{Two covers that lose the loop (output of
-  \texttt{toy\_circle.py}). Left: two intervals; their overlap has two
-  pieces but the nerve draws one edge. Right: no overlap, no edges.}
+  \texttt{toy\_circle.py}). Top: two intervals; their overlap has two
+  pieces but the nerve draws one edge. Bottom: no overlap, no edges.}
   \label{fig:toy-bad}
 \end{figure}
 
@@ -248,7 +253,7 @@ overlaps wide enough for neighbouring clusters to share points.
 \paragraph{From the circle to the corpus.} The SciFact graph uses the
 first principal component as lens, 15 intervals with $g=\frac12$, and
 average linkage with cosine distance cut at $0.27$. These choices were
-set on measurements (\#4), and the theorems above do not cover the
+set on measurements, and the theorems above do not cover the
 resulting graph.
 
 \emph{Gain.} $g=\frac12$ roughly halves the number of components against
@@ -263,7 +268,7 @@ SciFact: no chunk falls on one (the closest is $1.6\times10^{-6}$ away)
 and the nerve has no triangle; this is not guaranteed in general.
 
 \emph{Graph.} We use the ordinary Mapper graph as a practical choice:
-KeplerMapper builds it and the graph diff (\#5) compares nodes and edges.
+KeplerMapper builds it and the graph diff compares nodes and edges.
 It does not follow from the theorems, and $M_f$ can lose loops that
 $\bar M_f$ keeps.
 
@@ -275,6 +280,6 @@ leaves 52\% of the chunks in one-chunk nodes; at $0.20$, chaining puts
 when their mean distance is below the cut, so one close pair does not
 join two topics; but the theorems assume single linkage.
 
-The theorems therefore explain what the cover and the overlap control,
-not what our graph guarantees; the stability of the selected regions is
-measured in the experiments (\#8). The method section gives the details.
+In short, the theorems explain what the cover and the overlap control, but
+they guarantee nothing about our graph; the stability of the selected regions is
+measured in the experiments. The method section gives the details.
