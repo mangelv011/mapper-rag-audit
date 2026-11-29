@@ -1,37 +1,34 @@
-\section{Background}
+\section{Background and related work}
 \label{sec:background}
 
-\paragraph{Chunks and embeddings.}
-We cut documents into \emph{chunks}: the title of an abstract plus whole
-sentences, at most 512 tokens. An embedding model turns each chunk and each
-question into a vector, so that similar texts get close vectors. We use
-\texttt{bge-small-en-v1.5}~\cite{xiao2024cpack} (384 dimensions) with unit
-vectors. The similarity of question $q$ and chunk $c$ is their inner
-product~\cite{karpukhin2020dpr}, $s(q,c) = \langle e(q), e(c) \rangle$.
-
-\paragraph{Top-$k$ retrieval.}
-The retriever returns the $k$ chunks of corpus $C$ with the highest $s(q,c)$,
-written $\mathrm{top}_k(q,C)$. We use $k=5$. A question with correct chunks
-$R(q)$ \emph{fails} when none of them is returned:
+\paragraph{Retrieval.}
+Documents are cut into \emph{chunks}. An embedding model turns each chunk $c$
+and question $q$ into a unit vector, and their similarity is
+$s(q,c) = \langle e(q), e(c) \rangle$~\cite{karpukhin2020dpr}. The retriever
+returns the $k$ chunks of the corpus $C$ with the highest similarity,
+$\mathrm{top}_k(q,C)$. A question with correct chunks $R(q)$ \emph{fails} when
 $R(q) \cap \mathrm{top}_k(q,C) = \emptyset$.
 
 \paragraph{How an ingestion breaks a question.}
-An ingestion adds new chunks $N$ to the corpus. When two chunks have the same
-similarity, the older one ranks first. Let
-$m(q) = \max_{r \in R(q)} s(q,r)$ be the score of the best correct chunk, and
-$\rho(q)$ its position when all of $C$ is ranked (1 is first). The question
-passes when $\rho(q) \le k$. After the ingestion it fails exactly when
+An ingestion adds new chunks $N$; on equal similarity the older chunk ranks
+first. Let $m(q) = \max_{r \in R(q)} s(q,r)$ and $\rho(q)$ the position of the
+best correct chunk in $C$. A passing question ($\rho(q) \le k$) fails after the
+ingestion exactly when
 \[
-  \bigl|\{ n \in N : s(q,n) > m(q) \}\bigr| \;\ge\; k - \rho(q) + 1 ,
+  \bigl|\{ n \in N : s(q,n) > m(q) \}\bigr| \;\ge\; k - \rho(q) + 1 .
 \]
-that is, when enough new chunks score higher than the correct one to push it
-out of the top~$k$. The correct chunk is still there, but \emph{displaced}.
-For unit vectors $\|e(q)-e(n)\|^2 = 2 - 2\,s(q,n)$, so only questions near the
-new chunks can break.
+The correct chunk is still there, but \emph{displaced}. Since
+$\|e(q)-e(n)\|^2 = 2 - 2\,s(q,n)$, a question breaks
+only if some new chunks are closer to it than its best correct chunk.
 
-\paragraph{Distractors.}
-A \emph{distractor} is a chunk that looks relevant but does not answer the
-question. A few optimised passages can be retrieved for many unseen
-questions~\cite{zhong2023poisoning}, and five injected texts per question can
-control the answer of a RAG system~\cite{zou2025poisonedrag}. We study only
-displacement, which we can measure without a language model.
+\paragraph{Related work.}
+Mapper builds a graph from a function on the data (the \emph{lens}), a cover of
+its values by overlapping intervals and a clustering within each
+interval~\cite{singh2007topological}; KeplerMapper~\cite{vanveen2019kepler} and
+tda-mapper~\cite{simi2025tdamapper} implement it. Rathore et
+al.~\cite{rathore2023topobert} apply it to BERT embeddings to study
+fine-tuning. We found no prior work that uses Mapper to choose which RAG test
+questions to re-run. Software engineering \emph{selects} and \emph{prioritises}
+regression tests~\cite{yoo2012regression}, for instance by comparing
+control-flow graphs of the old and new program~\cite{rothermel1997safe}. Here
+the data changes, not the code, and we compare Mapper graphs.

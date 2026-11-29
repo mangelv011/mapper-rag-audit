@@ -1,6 +1,10 @@
 \section{Mapper theory}
 \label{sec:mapper}
 
+In short, Mapper cuts the data into overlapping slices by the value of a
+function (the \emph{lens}), clusters each slice and joins clusters that share
+points.
+
 \paragraph{Notation.}
 $X$ is a topological space (in practice a point cloud $X_n\subset\mathbb{R}^D$),
 $f\colon X\to\mathbb{R}$ a continuous \emph{lens}, $\mathcal{I}$ a cover of $f(X)$
@@ -12,8 +16,7 @@ in~\cite{carriere2018structure}). The resolution $r$ is the interval
 length, the gain $g$ the overlap fraction and $\delta$ the clustering
 scale. We label each claim as a \emph{theorem} (quoted with its
 hypotheses), a \emph{heuristic} or something \emph{observed} when running our
-code. In short, Mapper cuts the data into overlapping slices by the value of
-the lens, clusters each slice, and joins clusters that share points.
+code. 
 
 \subsection{Construction and the nerve lemma}
 
@@ -48,28 +51,13 @@ two or more pieces, the nerve draws only one edge, and the loop is lost
 edge per piece~\cite[Sec.~3]{carriere2018structure}.
 
 \paragraph{Differential of a smooth map.}
-Let $f\colon M\to N$ be smooth between manifolds without boundary. In charts
-$\phi=(x^1,\ldots,x^m)$ at $p$ and $\psi=(y^1,\ldots,y^n)$ at $f(p)$,
-write $F=\psi\circ f\circ\phi^{-1}$ near $\phi(p)$. Define $T_pM$ by
-identifying smooth curves $\gamma$ through $p$ at $t=0$ that have the
-same coordinate velocity $v=(\phi\circ\gamma)'(0)$, and denote the class
-of $\gamma$ by $\gamma'(0)$. The chain rule
-preserves this equivalence under chart changes, and the coordinate line
-$\phi(p)+tv$ near $0$ represents any $v\in\mathbb R^m$. We use the
-equivalent curve definition of the \emph{differential} (or
-\emph{tangent map})~\cite[Prop.~3.24 and Cor.~3.25]{lee2013smooth}.
-\[
-  df_p\colon T_pM\longrightarrow T_{f(p)}N,\qquad
-  df_p\bigl(\gamma'(0)\bigr)=(f\circ\gamma)'(0).
-\]
-The chain rule gives $(\psi\circ f\circ\gamma)'(0)=J_F(\phi(p))v$.
-The image depends only on $v$ and varies linearly with it. Thus $df_p$
-is well-defined and linear. Its matrix in the coordinate bases has
-entries $\partial F^j/\partial x^i$ at $\phi(p)$, with row $j$ and column
-$i$. In particular, $\operatorname{rank}(df_p)=
-\operatorname{rank}J_F(\phi(p))$ in every pair of charts, since changes
-of basis are invertible. The rank of $f$ at $p$ is defined as
-$\operatorname{rank}(df_p)$~\cite[Ch.~4]{lee2013smooth}.
+Two smooth curves through $p$ at $t=0$ are equivalent if their velocities
+agree in a chart (by the chain rule, then in every chart). A class
+$\gamma'(0)$ is a \emph{tangent vector}, and $T_pM$ is the set of them. For
+smooth $f\colon M\to N$, The \emph{differential}
+$df_p\colon T_pM\to T_{f(p)}N$, $df_p\bigl(\gamma'(0)\bigr)=(f\circ\gamma)'(0)$,
+is well defined and linear; in any charts its matrix is the Jacobian of $f$,
+and its rank is the rank of $f$ at $p$~\cite[Prop.~3.24, Ch.~4]{lee2013smooth}.
 
 \subsection{The Reeb graph and Mapper as its approximation}
 \label{sec:reeb}
@@ -174,7 +162,9 @@ not known to satisfy them, so the rule is a default, not a guarantee.
 A clustering only splits the data into groups. The Mapper graph also says which
 regions are \emph{neighbours} (an edge) and shows \emph{how the structure
 changes}: after new data arrive, an edge can appear, a node can split or a loop
-can close. Our selector re-tests the questions in those regions.
+can close. Our selector re-tests the questions in those regions. In our
+experiments this extra structure did not beat simpler methods
+(Section~\ref{sec:results}).
 
 \subsection{Worked example: a noisy circle}
 \label{sec:toy}
@@ -231,8 +221,8 @@ for the sample.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.6\textwidth]{figures/toy/07_bad_coarse.pdf}\\[4pt]
-  \includegraphics[width=0.6\textwidth]{figures/toy/08_bad_no_overlap.pdf}
+  \includegraphics[width=0.55\textwidth]{figures/toy/07_bad_coarse.pdf}\\[4pt]
+  \includegraphics[width=0.55\textwidth]{figures/toy/08_bad_no_overlap.pdf}
   \caption{Two covers that lose the loop (output of
   \texttt{toy\_circle.py}). Top: two intervals; their overlap has two
   pieces but the nerve draws one edge. Bottom: no overlap, no edges.}
@@ -250,36 +240,17 @@ consecutive elements meet, so no result applies. \emph{Heuristic:} the
 cover must be fine enough to separate the regions we care about, and the
 overlaps wide enough for neighbouring clusters to share points.
 
-\paragraph{From the circle to the corpus.} The SciFact graph uses the
-first principal component as lens, 15 intervals with $g=\frac12$, and
-average linkage with cosine distance cut at $0.27$. These choices were
-set on measurements, and the theorems above do not cover the
-resulting graph.
-
-\emph{Gain.} $g=\frac12$ roughly halves the number of components against
-$30\%$ (observed). It lies outside $0<g<\frac12$ (Theorem~\ref{thm:cmo})
-and $(\frac13,\frac12)$. In KeplerMapper~2.1.0 the intervals are closed,
-of length $r=0.098$, and start $r/2$ apart. Hence each interior interval
-is contained in the union of its two neighbours, so the cover is not
-minimal and not a gomic. Theorem~\ref{thm:convergence} and the stability
-theorem therefore do not apply. Intervals $i$ and $i+2$ share an
-endpoint, so triple intersections can occur at those 13 points. Observed on
-SciFact: no chunk falls on one (the closest is $1.6\times10^{-6}$ away)
-and the nerve has no triangle; this is not guaranteed in general.
-
-\emph{Graph.} We use the ordinary Mapper graph as a practical choice:
-KeplerMapper builds it and the graph diff compares nodes and edges.
-It does not follow from the theorems, and $M_f$ can lose loops that
-$\bar M_f$ keeps.
-
-\emph{Clustering.} Text embeddings have no empty space between topics
-(observed): the median cosine distance to the nearest neighbour is
-$0.14$, and $0.37$ between random chunks. Single linkage at $0.14$
-leaves 52\% of the chunks in one-chunk nodes; at $0.20$, chaining puts
-20\% of the corpus in one node. Average linkage merges two groups only
-when their mean distance is below the cut, so one close pair does not
-join two topics; but the theorems assume single linkage.
-
-In short, the theorems explain what the cover and the overlap control, but
-they guarantee nothing about our graph; the stability of the selected regions is
-measured in the experiments. The method section gives the details.
+\paragraph{From the circle to the corpus.}
+The SciFact graph (Section~\ref{sec:method-selectors}) has $g=\frac12$, outside
+the range of Theorem~\ref{thm:cmo}. KeplerMapper~2.1.0 uses closed intervals of
+length $r=0.098$ starting $r/2$ apart, so the cover is neither minimal nor a
+gomic, and Theorem~\ref{thm:convergence} and the stability theorem do not apply.
+Intervals $i$ and $i+2$ share an endpoint; no chunk falls on one (the closest
+is $1.6\times10^{-6}$ away) and the nerve has no triangle. We use the ordinary
+Mapper graph, which can lose loops that $\bar M_f$ keeps, and average linkage,
+while the theorems assume single linkage: text embeddings have no empty space
+between topics (median cosine distance $0.14$ to the nearest neighbour, $0.37$
+between random chunks), so single linkage leaves 52\% of the chunks alone at
+$0.14$ and chains 20\% of the corpus into one node at $0.20$. In short, the
+theorems explain what the cover and the overlap control, but guarantee nothing
+about our graph.

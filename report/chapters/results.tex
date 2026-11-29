@@ -57,7 +57,9 @@ and k-means. At budgets 15 and 30 it is no longer clearly better than random
 but the gain from the graph disappears into the noise.
 
 \paragraph{Reproducibility.}
-The README gives one command per table and figure. A full re-run on another
+One command, \texttt{python experiments/main\_experiment.py}, runs every
+selector on the 30 ingestions; the README gives one command per table and
+figure. A full re-run on another
 machine can differ by a few counts: for seeds 0 to 9, the 100-seed run finds 11
 of 14 events with Mapper at budget 60, and Table~\ref{tab:main-results} reports
 12. We have not found the cause.
