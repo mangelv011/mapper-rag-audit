@@ -54,6 +54,7 @@ from mapper_rag_audit.mapper import (
     build_corpus_graph,
     fit_corpus,
 )
+from mapper_rag_audit.robustness import broken_ranks, export_detections_csv
 from mapper_rag_audit.traps import (
     TRAP_TYPES,
     Ingestion,
@@ -260,6 +261,9 @@ def main() -> None:
         action="store_true",
         help="Regenerate figures and tables from existing runs.csv without re-running",
     )
+    parser.add_argument(
+        "--detections", type=Path, help="Also write the rank of every broken question"
+    )
     args = parser.parse_args()
 
     runs_csv = args.results_dir / "runs.csv"
@@ -351,6 +355,7 @@ def main() -> None:
     nn_selector = NearestNeighboursSelector(m=10, name="nearest_neighbours")
 
     runs: list[ExperimentRun] = []
+    detections = []
     total_ingestions = len(ingestions)
 
     for idx, ((trap_type, seed), ingestion) in enumerate(sorted(ingestions.items()), 1):
@@ -451,6 +456,15 @@ def main() -> None:
             )
         )
 
+        rankings = {
+            "mapper": ranked_m,
+            "mapper_no_edges": ranked_mne,
+            "nearest_neighbours": ranked_nn,
+            "kmeans": ranked_km,
+            "random": ranked_rnd,
+        }
+        detections.extend(broken_ranks(trap_type, seed, rankings, broken))
+
         print(
             f"  [{idx}/{total_ingestions}] {trap_type} s={seed}: "
             f"{len(broken)} broken, finished in {time.perf_counter() - t_ing:.2f}s."
@@ -461,6 +475,8 @@ def main() -> None:
     summary = summarize_runs(runs)
     export_runs_csv(runs, runs_csv)
     export_summary_csv(summary, summary_csv)
+    if args.detections:
+        export_detections_csv(detections, args.detections)
     print(f"Saved {len(runs)} run records to {runs_csv}")
     print(f"Saved {len(summary)} summary records to {summary_csv}")
 
