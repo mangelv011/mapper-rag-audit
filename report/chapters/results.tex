@@ -1,6 +1,7 @@
 \section{Results}
 \label{sec:results}
 
+Of the 30 ingestions, 11 broke at least one question, for 14 break events.
 Table~\ref{tab:main-results} and Figure~\ref{fig:main-experiment} show the
 detection rate of each selector. With 10 seeds and the 5\% budget, Mapper
 re-tested 17.5--22.5\% of the target questions, k-means 50.5--51.0\% and
@@ -41,13 +42,16 @@ generator, and say nothing about other questions. The traps are synthetic and bu
 each correct chunk, which may favour nearest neighbours.
 
 \paragraph{Two checks added after seeing the data.}
-First, we ran Mapper without edges and neighbours. At budget 15 both versions
+First, we compared the two Mapper variants over 100 seeds. At budget 15 both versions
 find the same broken questions in every seed (interval $[0,0]$), although the
 rest of their selections may differ. At budget 30 the interval reaches zero,
-and at budget 60 the graph adds a small gain.
+and at budget 60 the graph adds a small gain. Mixed traps account for the net
+gain at budget 60 in both runs (4/6 vs.\ 2/6 and 17/42 vs.\ 10/42).
+Both variants retain splits and merges.
 
-Second, we removed the three most frequent questions (1049, 1196 and 1197),
-leaving 85 break events. Mapper is still worse than nearest neighbours and
+Second, we removed the three most frequent questions (1049, 1196 and 1197)
+from scoring, keeping the rankings fixed and leaving 85 break events.
+Mapper is still worse than nearest neighbours and
 k-means. At budgets 15 and 30 it is no longer clearly above random (5 and 18
 events found, against 7 and 10; both intervals include zero), so that
 advantage depends on those three questions. At budget 60 it stays above random

@@ -1,1 +1,11 @@
 \section{Conclusions}
+
+On this benchmark, Mapper detects fewer retrieval regressions than
+nearest neighbours and k-means under every tested budget cap
+(Table~\ref{tab:robustness}). Its lead over random survives excluding
+the most frequently broken questions only at the largest budget.
+The candidate regions give an inspectable view of corpus changes,
+while the shortlist depends on the cover, lens and ranking ties
+(Figure~\ref{fig:stability}). A next experiment could test a shared
+similarity tie-break, more varied corpus updates and the total cost of
+selection and re-testing.

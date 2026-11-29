@@ -23,6 +23,19 @@
 \begin{document}
 \maketitle
 
+\begin{abstract}
+We compare Mapper, nearest neighbours, k-means and random sampling for
+choosing which SciFact retrieval questions to re-test after adding
+synthetic distractors. In 100 seeds, at a budget of 30 questions,
+Mapper detects 142 of 232 break events, compared with 215 for nearest
+neighbours, 212 for k-means and 22 for random sampling. Mapper trails
+both similarity-based baselines at every tested budget. Its advantage
+over random at the two smaller budgets is sensitive to the most
+frequently broken questions. Across 18 Mapper settings, the fraction
+of trap targets recovered exceeds random expectation, while the
+specific questions selected vary with the settings.
+\end{abstract}
+
 \input{chapters/introduction}
 \input{chapters/background}
 \input{chapters/related_work}
@@ -32,6 +45,7 @@
 \input{chapters/results}
 \input{chapters/stability}
 \FloatBarrier
+\input{chapters/discussion}
 \input{chapters/conclusions}
 
 \bibliographystyle{plainurl}
