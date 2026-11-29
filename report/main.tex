@@ -24,16 +24,16 @@
 \maketitle
 
 \begin{abstract}
-We compare Mapper, nearest neighbours, k-means and random sampling for
-choosing which SciFact retrieval questions to re-test after adding
-synthetic distractors. In 100 seeds, at a budget of 30 questions,
-Mapper detects 142 of 232 break events, compared with 215 for nearest
-neighbours, 212 for k-means and 22 for random sampling. Mapper trails
-both similarity-based baselines at every tested budget. Its advantage
-over random at the two smaller budgets is sensitive to the most
-frequently broken questions. Across 18 Mapper settings, the fraction
-of trap targets recovered exceeds random expectation, while the
-specific questions selected vary with the settings.
+Adding documents to a retrieval-augmented generation (RAG) system can break
+questions that used to work. We ask whether Mapper, a tool from topological
+data analysis, can pick which test questions to re-run better than simpler
+methods. We add synthetic distracting passages to the SciFact corpus and count
+\emph{break events}: questions that lose their correct passage. The answer is
+no. Over 100 random seeds and a budget of 30 of 300 questions, Mapper finds
+142 of 232 break events, nearest neighbours 215, k-means 212 and random
+sampling 22. Mapper stays behind nearest neighbours and k-means at every
+budget. Its advantage over random at the two smaller budgets depends on three
+questions.
 \end{abstract}
 
 \input{chapters/introduction}

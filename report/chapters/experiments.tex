@@ -1,10 +1,11 @@
 \section{Experiments}
 
 Section~\ref{sec:method} defines the data, ingestions, selectors and measures.
-One command runs every selector on the 30 ingestions at the three budgets:
+One command runs every selector on the 30 ingestions at the three budgets and
+saves the results under \texttt{results/}:
 \begin{quote}
 \texttt{python experiments/main\_experiment.py}
 \end{quote}
-It saves the results under \texttt{results/} and writes the table and figure of
-Section~\ref{sec:results}. Section~\ref{sec:robustness} repeats the run with
-100 seeds.
+Section~\ref{sec:robustness} repeats the experiment with 100 seeds. Code, data
+sources and one command per table and figure are in the project repository,
+delivered with this report.

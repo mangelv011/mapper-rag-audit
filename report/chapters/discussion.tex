@@ -1,35 +1,25 @@
 \section{Discussion and limitations}
 \label{sec:discussion}
 
-Mapper's overlapping clusters show where an ingestion changes the corpus.
-At larger budgets the graph rules can find extra breaks, although the gain
-is small and sensitive to which events are counted (Table~\ref{tab:robustness}).
-Broad regions can admit useful candidates but rank them below a tight cut
-when many questions share a score (Figure~\ref{fig:stability}). Nearest
-neighbours ranks by local cosine similarity, which aligns with retrieval
-and trap construction. The k-means result depends on the chosen cluster
-count, matched heuristically to Mapper's node count.
+\paragraph{Why Mapper loses.}
+Mapper marks whole regions of the corpus. Many questions in a region get the
+same score, so a small budget cuts through a tie and can leave broken questions
+out. Nearest neighbours ranks each question by cosine similarity to the new
+chunks, which is how retrieval itself works, and the traps are built that way
+too. k-means depends on the number of clusters, which we matched to Mapper's
+number of nodes.
 
-The theoretical guarantees in Section~\ref{sec:mapper} concern
-topological summaries. Carri\`ere and Oudot bound changes to persistence
-diagrams under lens perturbations with a fixed generic open minimal
-interval cover, and treat cover perturbations separately
-\cite[Thm.~5.2 and Sec.~6]{carriere2018structure}. Our grid switches
-lenses and covers and compares ranked question sets. The closed covers
-at overlaps 0.5 and 0.7 fail minimality, and our average-linkage
-clustering falls outside the statistical guarantee in
-Section~\ref{sec:mapper}. The grid measures selection empirically.
+\paragraph{What the theory does not cover.}
+The guarantees of Section~\ref{sec:mapper} are about topological summaries, not
+about lists of questions. The stability theorem bounds the effect of changing the
+lens with a fixed cover~\cite[Thm.~5.2 and Sec.~6]{carriere2018structure},
+while we change the lens and the cover. Our covers with overlap 0.5 and 0.7 and
+our average-linkage clustering also break its assumptions. So the stability
+results are measurements, not theory.
 
 \paragraph{Scope and cost.}
-We studied one corpus, one embedding model and synthetic append-only
-batches of fixed size. Each trap starts from a target's relevant chunk,
-which can favour similarity-based selection. Ground truth measures
-loss of top-$k$ evidence, with answer quality and natural corpus
-updates outside the evaluation. Breaks are rare and concentrated in
-a few questions. The sensitivity check therefore matters even with
-100 seeds. Rebuilding the graph after an ingestion adds a selection
-cost. Average linkage can also change memberships of clusters without
-new chunks, so a split or merge can reflect re-clustering. We compared
-detection under budget caps. Some selectors returned shorter lists,
-and the experiment did not measure whether graph-building and selection
-costs are offset by fewer re-tests.
+We tested one corpus, one embedding model and synthetic additions of a fixed
+size. We measured lost evidence in the top 5, not answer quality. Rebuilding
+the graph has a cost, and we did not check whether it pays off in fewer
+re-tests. A split or merge can also come from re-clustering alone, without new
+chunks.

@@ -1,11 +1,15 @@
 \section{Conclusions}
 
-On this benchmark, Mapper detects fewer retrieval regressions than
-nearest neighbours and k-means under every tested budget cap
-(Table~\ref{tab:robustness}). Its lead over random survives excluding
-the most frequently broken questions only at the largest budget.
-The candidate regions give an inspectable view of corpus changes,
-while the shortlist depends on the cover, lens and ranking ties
-(Figure~\ref{fig:stability}). A next experiment could test a shared
-similarity tie-break, more varied corpus updates and the total cost of
-selection and re-testing.
+Does Mapper find the questions broken by an ingestion with fewer re-tests than
+simpler methods? \textbf{Not on this benchmark.}
+\begin{itemize}
+  \item Nearest neighbours and k-means find more broken questions at every
+    budget (Table~\ref{tab:robustness}).
+  \item Mapper beats random sampling, but at budgets 15 and 30 that lead depends
+    on three frequently broken questions.
+  \item What Mapper adds is a picture of where the corpus changed. The list of
+    questions depends on its settings and on how ties are broken
+    (Figure~\ref{fig:stability}).
+\end{itemize}
+Next steps: break ties by similarity, test more realistic corpus updates, and
+measure the total cost of selecting and re-testing.
