@@ -299,9 +299,7 @@ def plot_heatmap(summary: list[dict], budget: int, paths: list[Path]) -> None:
     by_key = {
         (r["lens"], r["n_intervals"], r["overlap"]): r for r in summary if r["budget"] == budget
     }
-    fig, axes = plt.subplots(
-        len(metrics), len(LENSES), figsize=(6.4, 7.6), constrained_layout=True
-    )
+    fig, axes = plt.subplots(len(metrics), len(LENSES), figsize=(6.4, 7.6), constrained_layout=True)
     for i, lens in enumerate(LENSES):
         for j, (metric, title) in enumerate(metrics):
             ax = axes[j, i]
