@@ -1,0 +1,35 @@
+\section{Discussion and limitations}
+\label{sec:discussion}
+
+Mapper's overlapping clusters show where an ingestion changes the corpus.
+At larger budgets the graph rules can find extra breaks, although the gain
+is small and sensitive to which events are counted (Table~\ref{tab:robustness}).
+Broad regions can admit useful candidates but rank them below a tight cut
+when many questions share a score (Figure~\ref{fig:stability}). Nearest
+neighbours ranks by local cosine similarity, which aligns with retrieval
+and trap construction. The k-means result depends on the chosen cluster
+count, matched heuristically to Mapper's node count.
+
+The theoretical guarantees in Section~\ref{sec:mapper} concern
+topological summaries. Carri\`ere and Oudot bound changes to persistence
+diagrams under lens perturbations with a fixed generic open minimal
+interval cover, and treat cover perturbations separately
+\cite[Thm.~5.2 and Sec.~6]{carriere2018structure}. Our grid switches
+lenses and covers and compares ranked question sets. The closed covers
+at overlaps 0.5 and 0.7 fail minimality, and our average-linkage
+clustering falls outside the statistical guarantee in
+Section~\ref{sec:mapper}. The grid measures selection empirically.
+
+\paragraph{Scope and cost.}
+We studied one corpus, one embedding model and synthetic append-only
+batches of fixed size. Each trap starts from a target's relevant chunk,
+which can favour similarity-based selection. Ground truth measures
+loss of top-$k$ evidence, with answer quality and natural corpus
+updates outside the evaluation. Breaks are rare and concentrated in
+a few questions. The sensitivity check therefore matters even with
+100 seeds. Rebuilding the graph after an ingestion adds a selection
+cost. Average linkage can also change memberships of clusters without
+new chunks, so a split or merge can reflect re-clustering. We compared
+detection under budget caps. Some selectors returned shorter lists,
+and the experiment did not measure whether graph-building and selection
+costs are offset by fewer re-tests.

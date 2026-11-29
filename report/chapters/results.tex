@@ -1,58 +1,82 @@
 \section{Results}
 \label{sec:results}
 
-Table~\ref{tab:main-results} and Figure~\ref{fig:main-experiment} show the
-detection rate of each selector. Across the 10-seed main experiment, at the
-5\% budget Mapper re-tested 17.5--22.5\% of target questions, while k-means
-re-tested 50.5--51.0\% and nearest neighbours re-tested 52.5--55.0\%.
-Table~\ref{tab:main-ties} shows how many questions are tied at each budget
-cut.
+\subsection{Main experiment}
 
-\input{figures/main_results_table}
+Of 30 ingestions, 11 broke at least one question, for 14 break events
+(Table~\ref{tab:main-results}). Nearest neighbours led at budget 15.
+At 60, Mapper, nearest neighbours and k-means each found 12/14.
+Figure~\ref{fig:main-experiment} shows detection averaged over the
+ingestions with a break.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrrrrrrrrr}
+    \hline
+      & \multicolumn{3}{c}{Near-copy}
+      & \multicolumn{3}{c}{Contradiction}
+      & \multicolumn{3}{c}{Mix} \\
+    Budget & 15 & 30 & 60 & 15 & 30 & 60 & 15 & 30 & 60 \\
+    \hline
+    Mapper & 1/4 & 3/4 & 4/4 & 1/4 & 3/4 & 4/4 & 0/6 & 2/6 & 4/6 \\
+    Mapper ablation & 1/4 & 3/4 & 4/4 & 1/4 & 3/4 & 4/4 & 0/6 & 2/6 & 2/6 \\
+    Nearest neighbours & 3/4 & 4/4 & 4/4 & 4/4 & 4/4 & 4/4 & 4/6 & 4/6 & 4/6 \\
+    k-means & 2/4 & 4/4 & 4/4 & 2/4 & 4/4 & 4/4 & 2/6 & 4/6 & 4/6 \\
+    Random & 0/4 & 0/4 & 1/4 & 0/4 & 0/4 & 1/4 & 0/6 & 0/6 & 0/6 \\
+    \hline
+  \end{tabular}
+  \caption{Break events detected out of all break events by trap type,
+  pooled over the ten seeds. The ablation disables the new-edge rule
+  and neighbour expansion together.}
+  \label{tab:main-results}
+\end{table}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/main_experiment.pdf}
-  \caption{Detection rate against budget for each trap type.}
+  \includegraphics[width=0.94\linewidth]{figures/main_experiment.pdf}
+  \caption{Mean detection rate by trap type and budget over ingestions
+  with a break. Error bars show sample standard deviations. The complete
+  detection, target and tie-block summaries are in
+  \texttt{results/main\_experiment/summary.csv}.}
   \label{fig:main-experiment}
 \end{figure}
+
+At budget 15, Mapper selected 17.5--22.5\% of the targets across trap
+types, compared with 50.5--51.0\% for k-means and 52.5--55.0\% for nearest
+neighbours. Mapper's mean tie block at that cut held 32--50 questions,
+compared with 22--30 for k-means and about two for nearest neighbours.
+Within those blocks, question ID determines which questions fit.
 
 \subsection{Robustness over 100 seeds}
 \label{sec:robustness}
 
-The ten seeds above give few break events. We repeated the main experiment
-with seeds 0 to 99, same corpus, selectors and budgets, on one machine. We
-fixed the decision rule after seeing seeds 0 to 9 and before running seeds
-10 to 99: Mapper is worse than a baseline at a
-budget only if the 95\% bootstrap interval of the difference in pooled
-detection rate, resampling seeds, lies below zero.
-Table~\ref{tab:robustness} shows the counts and intervals. By this rule Mapper
-is worse than nearest neighbours and than k-means at the three budgets. The
-rule only defines worse; applying it mirrored, with the whole interval above
-zero, Mapper is above random at the three budgets.
+We ran seeds 0--99 on one machine. At every budget, the paired 95\%
+bootstrap intervals for Mapper's pooled detection minus each of k-means
+and nearest neighbours lie below zero (Table~\ref{tab:robustness}). We
+fixed that decision rule after seeing seeds 0--9 and before running
+10--99. Resampling whole seeds keeps shared targets together. The
+intervals against random lie above zero under the reversed rule, applied
+post hoc. In the subset of seeds 0--9, Mapper finds 11/14 at budget 60
+compared with 12/14 in the original run on a different machine. The
+cause of the discrepancy is unknown.
 
 \input{figures/robustness_table}
 
-Only ten distinct questions ever break, and three of them account for most
-break events. The intervals therefore describe these questions and this trap
-generator; they do not cover the choice of other questions. The traps are
-synthetic and built next to the correct chunk of each target, which may favour
-nearest neighbours. The comparison without edges and neighbour expansion was
-added after seeing the data. At budget 15 both variants find the same broken
-questions in every seed, hence the interval $[0, 0]$; the rest of their
-selections may differ. The interval reaches zero at budget
-30, and the graph structure gives a small gain at budget 60.
+\paragraph{Edge rules and concentration.}
+The 100-seed ablation is post hoc. At budget 15 both Mapper variants
+found the same break events. At 30 the interval for the difference
+includes zero, and at 60 the full variant finds seven additional events
+($+3.0$ percentage points, 95\% interval $[+1.0,+5.3]$).
+Mixed traps account for the net gain at budget 60 in both runs
+(4/6 vs.\ 2/6 and 17/42 vs.\ 10/42). Both variants retain splits and merges.
 
-After the review of these results we ran one more check, also post hoc: we
-removed the break events of the three most frequent questions (1049, 1196 and
-1197), which leaves 85. Mapper stays worse than nearest neighbours and than
-k-means at the three budgets. Mapper is no longer clearly above random at
-budgets 15 and 30, where it finds 5 and 18 of the 85 events against 7 and 10
-for random and both intervals include zero; at budget 60 it stays above random
-(69 against 22). The interval of the gain from the graph structure at budget 60
-reaches zero. The advantage over random at the two smaller budgets therefore
-depends on those three questions.
-
-A full run on another machine can differ by a few counts: restricted to seeds
-0 to 9, this run finds 11 of 14 broken questions with Mapper at budget 60,
-where Table~\ref{tab:main-results} reports 12 of 14.
+In a post hoc check, we leave the rankings fixed and exclude questions
+1049, 1196 and 1197 from scoring, leaving 85 events. Mapper still trails
+nearest neighbours and k-means at every budget. Against random, the
+intervals include zero at budgets 15 and 30 (5 vs.\ 7 detections and 18
+vs.\ 10). At 60 it retains a lead
+(69 vs.\ 22), while the interval for the edge-rule ablation now includes
+zero. The intervals describe variation across seeds for this corpus and
+trap generator.
