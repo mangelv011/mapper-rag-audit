@@ -189,32 +189,26 @@ def plot_detection_rate_vs_budget(
 
         for selector, style in styles.items():
             means = []
-            stds = []
             for b in budgets:
-                key = (trap_type, selector, b)
+                key =(trap_type, selector, b)
                 if key in summary_map:
                     row = summary_map[key]
                     means.append(row.detection_rate_mean)
-                    stds.append(row.detection_rate_std)
                 else:
                     means.append(float("nan"))
-                    stds.append(float("nan"))
 
-            ax.errorbar(
+            ax.plot(
                 budgets,
                 means,
-                yerr=stds,
                 label=style["label"],
                 color=style["color"],
                 marker=style["marker"],
                 linestyle=style["linestyle"],
                 linewidth=style["linewidth"],
-                capsize=3.5,
-                capthick=1,
                 markersize=6,
             )
 
-    axes[0].set_ylabel("Detection rate (mean ± std)", fontsize=10)
+    axes[0].set_ylabel("Mean detection rate", fontsize=10)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0), ncols=3, fontsize=8)
 
