@@ -47,6 +47,30 @@ two or more pieces, the nerve draws only one edge, and the loop is lost
 (Figure~\ref{fig:toy-bad}, top). The \emph{MultiNerve Mapper} keeps one
 edge per piece~\cite[Sec.~3]{carriere2018structure}.
 
+\paragraph{Differential of a smooth map.}
+Let $f\colon M\to N$ be smooth between manifolds without boundary. In charts
+$\phi=(x^1,\ldots,x^m)$ at $p$ and $\psi=(y^1,\ldots,y^n)$ at $f(p)$,
+write $F=\psi\circ f\circ\phi^{-1}$ near $\phi(p)$. Define $T_pM$ by
+identifying smooth curves $\gamma$ through $p$ at $t=0$ that have the
+same coordinate velocity $v=(\phi\circ\gamma)'(0)$, and denote the class
+of $\gamma$ by $\gamma'(0)$. The chain rule
+preserves this equivalence under chart changes, and the coordinate line
+$\phi(p)+tv$ near $0$ represents any $v\in\mathbb R^m$. We use the
+equivalent curve definition of the \emph{differential} (or
+\emph{tangent map})~\cite[Prop.~3.24 and Cor.~3.25]{lee2013smooth}.
+\[
+  df_p\colon T_pM\longrightarrow T_{f(p)}N,\qquad
+  df_p\bigl(\gamma'(0)\bigr)=(f\circ\gamma)'(0).
+\]
+The chain rule gives $(\psi\circ f\circ\gamma)'(0)=J_F(\phi(p))v$.
+The image depends only on $v$ and varies linearly with it. Thus $df_p$
+is well-defined and linear. Its matrix in the coordinate bases has
+entries $\partial F^j/\partial x^i$ at $\phi(p)$, with row $j$ and column
+$i$. In particular, $\operatorname{rank}(df_p)=
+\operatorname{rank}J_F(\phi(p))$ in every pair of charts, since changes
+of basis are invertible. The rank of $f$ at $p$ is defined as
+$\operatorname{rank}(df_p)$~\cite[Ch.~4]{lee2013smooth}.
+
 \subsection{The Reeb graph and Mapper as its approximation}
 \label{sec:reeb}
 
@@ -55,7 +79,8 @@ $R_f(X)=X/{\sim_f}$, where $x\sim_f y$ if $f(x)=f(y)$ and $x,y$ lie in the
 same connected component of $f^{-1}(f(x))$.
 \end{definition}
 
-It is a multigraph when $f$ is of \emph{Morse type}~\cite[Def.~2.1]{carriere2018structure}.
+It is a multigraph when $f$ satisfies the topological \emph{Morse-type}
+condition~\cite[Def.~2.1]{carriere2018structure}.
 Mapper uses intervals instead of level sets, so it is a \emph{pixelised}
 Reeb graph. Each feature of $R_f(X)$ (trunk, upward or downward branch, or hole) is a
 point $(x,y)$ of $\mathrm{Dg}(\tilde f)$ whose vertical distance to the
@@ -191,8 +216,12 @@ $E-V+1=1$ loop. With $\delta=0.25$, $V(\delta)=0.25>g\,r=0.14$, so
 condition~(2) of Theorem~\ref{thm:cmo} fails and yet the graph is right:
 the theorem is sufficient, not necessary.
 
-\paragraph{Theory (continuous circle).} The refined cover is good (its
-elements and their non-empty intersections are arcs), so by
+\paragraph{Theory (continuous circle).} Write the height as $\sin\theta$
+in the local angle coordinate $\theta$. Its differential sends $v$ to
+$v\cos\theta$, so the rank is zero at the two extrema and one elsewhere.
+The critical values $\pm1$ locate the vertices where the two edges of
+the Reeb graph meet. The refined cover is good (its elements and their
+non-empty intersections are arcs), so by
 Theorem~\ref{thm:nerve} the nerve is homotopy equivalent to $S^1$. In
 staircase terms, the loop's span $2$ exceeds $\varepsilon$, so it is in
 $\bar M_f$ (Theorem~\ref{thm:convergence}), and the longest union of two
