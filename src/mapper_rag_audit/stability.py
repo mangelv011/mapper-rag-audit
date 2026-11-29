@@ -27,13 +27,15 @@ The rankings must therefore be complete (every candidate), not cut at a budget.
 
 `summarize` adds percentile bootstrap intervals over the ingestions for the pooled detection rate,
 and, given the default setting, for its paired difference with the default's (the same resampled
-ingestions for every setting).
+ingestions for every setting). Given a `cluster` of each ingestion, it adds the same intervals
+resampling whole clusters: the study passes the seed, because the three trap types of a seed are
+written against the same target questions and are not independent.
 """
 
 from __future__ import annotations
 
 import math
-from collections.abc import Hashable, Iterable, Sequence
+from collections.abc import Callable, Hashable, Iterable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -134,10 +136,41 @@ def _interval(values: np.ndarray, level: float) -> tuple[float, float]:
     return float(low), float(high)
 
 
+def _detection_intervals(
+    group: dict[Hashable, dict],
+    base: dict[Hashable, dict] | None,
+    unit: Callable[[Hashable], Hashable],
+    resamples: Callable[[int], np.ndarray],
+    level: float,
+) -> tuple[float, float, float, float]:
+    """Bootstrap intervals of the pooled detection rate and of its paired difference with base.
+
+    The ingestions are summed per unit, and the units are resampled with replacement.
+    """
+    units = sorted({unit(i) for i in group}, key=repr)
+    position = {u: k for k, u in enumerate(units)}
+
+    def per_unit(rows: dict[Hashable, dict]) -> tuple[np.ndarray, np.ndarray]:
+        hits, totals = np.zeros(len(units)), np.zeros(len(units))
+        for ingestion, row in rows.items():
+            hits[position[unit(ingestion)]] += row["detected"]
+            totals[position[unit(ingestion)]] += row["broken"]
+        return hits, totals
+
+    idx = resamples(len(units))
+    rates = _pooled_rates(*per_unit(group), idx)
+    ci_low, ci_high = _interval(rates, level)
+    diff_low = diff_high = math.nan
+    if base is not None:
+        diff_low, diff_high = _interval(rates - _pooled_rates(*per_unit(base), idx), level)
+    return ci_low, ci_high, diff_low, diff_high
+
+
 def summarize(
     rows: Sequence[dict],
     default: Hashable | None = None,
     *,
+    cluster: Callable[[Hashable], Hashable] | None = None,
     n_boot: int = 10_000,
     level: float = 0.95,
     seed: int = 0,
@@ -154,6 +187,10 @@ def summarize(
     same interval for the setting's rate minus the default's, on the same resamples (paired):
     an interval that excludes 0 means the setting detects more (or fewer) broken questions than
     the default on these ingestions. Every setting must then cover the same ingestions.
+
+    With `cluster` (a function of the ingestion), detection_cluster_ci_low/high and
+    detection_cluster_diff_low/high are the same intervals resampling whole clusters of
+    ingestions instead, for ingestions that are not independent. Without it they are nan.
     """
     groups: dict[tuple, dict[Hashable, dict]] = {}
     for row in rows:
@@ -162,32 +199,28 @@ def summarize(
             raise ValueError(f"two rows for ingestion {row['ingestion']!r}")
         group[row["ingestion"]] = row
 
-    def detection(group: dict, order: list) -> tuple[np.ndarray, np.ndarray]:
-        return (
-            np.array([group[i]["detected"] for i in order]),
-            np.array([group[i]["broken"] for i in order]),
-        )
+    cache: dict[int, np.ndarray] = {}
 
-    resamples: dict[int, np.ndarray] = {}
+    def resamples(n: int) -> np.ndarray:
+        # The same draws for every setting with n units, so the differences are paired.
+        if n not in cache:
+            cache[n] = np.random.default_rng(seed).integers(0, n, (n_boot, n))
+        return cache[n]
+
     out = []
     for (setting, budget), by_ingestion in groups.items():
-        order = sorted(by_ingestion, key=repr)
-        group = [by_ingestion[i] for i in order]
-        if len(order) not in resamples:
-            rng = np.random.default_rng(seed)
-            resamples[len(order)] = rng.integers(0, len(order), (n_boot, len(order)))
-        idx = resamples[len(order)]
-        hits, totals = detection(by_ingestion, order)
-        rates = _pooled_rates(hits, totals, idx)
-        ci_low, ci_high = _interval(rates, level)
-        diff_low = diff_high = math.nan
+        group = [by_ingestion[i] for i in sorted(by_ingestion, key=repr)]
+        base = None
         if default is not None:
             base = groups.get((default, budget))
             if base is None or base.keys() != by_ingestion.keys():
                 raise ValueError(f"the default and {setting!r} cover different ingestions")
-            diff_low, diff_high = _interval(
-                rates - _pooled_rates(*detection(base, order), idx), level
-            )
+        ci_low, ci_high, diff_low, diff_high = _detection_intervals(
+            by_ingestion, base, lambda i: i, resamples, level
+        )
+        cluster_intervals = (math.nan,) * 4
+        if cluster is not None:
+            cluster_intervals = _detection_intervals(by_ingestion, base, cluster, resamples, level)
 
         broken = sum(r["broken"] for r in group)
         detected = sum(r["detected"] for r in group)
@@ -207,6 +240,10 @@ def summarize(
                 "detection_ci_high": ci_high,
                 "detection_diff_low": diff_low,
                 "detection_diff_high": diff_high,
+                "detection_cluster_ci_low": cluster_intervals[0],
+                "detection_cluster_ci_high": cluster_intervals[1],
+                "detection_cluster_diff_low": cluster_intervals[2],
+                "detection_cluster_diff_high": cluster_intervals[3],
                 "targets": targets,
                 "targets_hit": hit,
                 "target_rate": hit / targets if targets else math.nan,

@@ -265,12 +265,12 @@ Use `MapperSelector(fit_corpus, build_corpus_graph)` with the corpus adapters fr
 
 ```bash
 python experiments/stability.py               # about 20 minutes on 9 processes
-python experiments/stability.py --plot-only   # redraw the tables and the figure from the CSV
+python experiments/stability.py --plot-only   # summary, tables and figure from runs.csv
 ```
 
 The ingestions it uses are those of `make_ingestions.py` in `data/ingestions/`; any that are missing are generated first. It writes `results/stability/` (`runs.csv`, `summary.csv`, `table.md`, `heatmap.png`), plus `report/figures/stability_heatmap.pdf` and `report/figures/stability_table.tex` for the report. The interpretation is in `report/chapters/stability.tex`.
 
-The target counts barely change across the 18 settings: at a budget of 10% of the questions, every setting selects 34–46% of the targets, against an expected 10% for a random selection. The 14 broken questions are too few to rank the settings by detection (bootstrap intervals over the ingestions in `summary.csv`); only the PCA lens with overlap 0.7 detects clearly fewer than the default at 10%. Which questions are selected changes more. The candidate sets share 49–71% of their questions with the default's (0.31–0.59 expected for random sets of the same sizes), and the 30 selected questions 29–49% (0.09 expected).
+The target counts barely change across the 18 settings: at a budget of 10% of the questions, every setting selects 34–46% of the targets, against an expected 10% for a random selection. The 14 broken questions are too few to rank the settings by detection. `summary.csv` has bootstrap intervals of the detection rate and of its paired difference with the default, resampling either the 30 ingestions or the 10 seeds. The seed is the independent unit, because the three trap types of a seed share their target questions. Resampling ingestions, the PCA lens with overlap 0.7 detects fewer than the default at 10%. Resampling seeds, every interval of the difference includes zero, those three only just (upper end exactly 0). Which questions are selected changes more. The candidate sets share 49–71% of their questions with the default's (0.31–0.59 expected for random sets of the same sizes), and the 30 selected questions 29–49% (0.09 expected).
 
 ## Baselines
 

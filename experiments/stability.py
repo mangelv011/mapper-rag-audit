@@ -3,7 +3,7 @@
 Usage (from the repository root, after experiments/prepare_data.py):
 
     python experiments/stability.py               # ingestions, runs, tables and heatmap
-    python experiments/stability.py --plot-only   # redraw tables and heatmap from the CSV
+    python experiments/stability.py --plot-only   # summary, tables and heatmap from runs.csv
 
 For each trap type and seed it loads the ingestion from data/ingestions/<type>_n20_s<seed>/, or
 generates and saves it there first (as experiments/make_ingestions.py does), so #7 can reuse the
@@ -16,7 +16,9 @@ Jaccard and the bootstrap intervals of the detection rate.
 
 Writes:
 - results/stability/runs.csv: one row per setting, ingestion and budget.
-- results/stability/summary.csv: pooled per setting and budget.
+- results/stability/summary.csv: pooled per setting and budget, with bootstrap intervals of the
+  detection rate over the ingestions and over the seeds (the three trap types of a seed share
+  their targets, so the seed is the independent unit).
 - results/stability/table.md and report/figures/stability_table.tex: the summary as tables.
 - report/figures/stability_heatmap.pdf (and results/stability/heatmap.png): intervals x overlap
   per lens, at the 10 % budget, for detection rate, target rate and Jaccard with the default,
@@ -153,6 +155,28 @@ def write_csv(path: Path, rows: list[dict]) -> None:
         writer.writeheader()
         for row in rows:
             writer.writerow({k: f"{v:.4f}" if isinstance(v, float) else v for k, v in row.items()})
+
+
+def _by_seed(ingestion: tuple[str, int]) -> int:
+    return ingestion[1]
+
+
+def read_runs(path: Path) -> list[dict]:
+    """The rows of runs.csv as compare_to_default returns them."""
+    with path.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    out = []
+    for row in rows:
+        setting = replace(
+            DEFAULT,
+            lens=row.pop("lens"),
+            n_intervals=int(row.pop("n_intervals")),
+            overlap=float(row.pop("overlap")),
+        )
+        ingestion = (row.pop("trap_type"), int(row.pop("seed")))
+        values = {k: float(v) if "." in v else int(v) for k, v in row.items()}
+        out.append({"setting": setting, "ingestion": ingestion, **values})
+    return out
 
 
 def read_summary(path: Path) -> list[dict]:
@@ -332,7 +356,9 @@ def main() -> None:
     parser.add_argument(
         "--device", default="auto", help="device to embed new ingestions on (auto, cpu, cuda, mps)"
     )
-    parser.add_argument("--plot-only", action="store_true", help="redraw from summary.csv")
+    parser.add_argument(
+        "--plot-only", action="store_true", help="summarize and redraw from runs.csv"
+    )
     args = parser.parse_args()
     out = args.out_dir
     figures = REPO_ROOT / "report" / "figures"
@@ -348,8 +374,11 @@ def main() -> None:
         budgets = [round(f * n_questions) for f in BUDGET_FRACTIONS]
         rows = compare_to_default(runs, DEFAULT, budgets, n_questions=n_questions)
         write_csv(out / "runs.csv", [_flatten(r) for r in rows])
-        write_csv(out / "summary.csv", [_flatten(r) for r in summarize(rows, DEFAULT)])
         print(f"runtime: {time.perf_counter() - start:.0f} s for {len(runs)} runs")
+    rows = read_runs(out / "runs.csv")
+    write_csv(
+        out / "summary.csv", [_flatten(r) for r in summarize(rows, DEFAULT, cluster=_by_seed)]
+    )
 
     summary = read_summary(out / "summary.csv")
     budgets = sorted({r["budget"] for r in summary})
