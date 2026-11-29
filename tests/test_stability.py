@@ -176,3 +176,23 @@ def test_paired_difference_needs_the_same_ingestions():
     rows = detection_rows("default", [1, 1]) + detection_rows("other", [1])
     with pytest.raises(ValueError, match="different ingestions"):
         summarize(rows, "default")
+
+
+def test_cluster_bootstrap_resamples_whole_clusters():
+    # Two ingestions per cluster: in cluster 0 "other" misses both breaks, in cluster 1 it
+    # finds both. Resampling ingestions sees four units; resampling clusters only two.
+    rows = detection_rows("default", [1, 1, 1, 1]) + detection_rows("other", [0, 0, 1, 1])
+    out = {
+        s["setting"]: s for s in summarize(rows, "default", cluster=lambda i: i // 2, n_boot=2000)
+    }
+    other = out["other"]
+    assert other["detection_rate"] == 0.5
+    assert other["detection_cluster_ci_low"] == 0.0 and other["detection_cluster_ci_high"] == 1.0
+    assert other["detection_cluster_diff_high"] == 0.0
+    assert out["default"]["detection_cluster_diff_low"] == 0.0
+
+
+def test_without_cluster_the_cluster_intervals_are_nan():
+    out = summarize(detection_rows("default", [1, 0]), "default")
+    assert math.isnan(out[0]["detection_cluster_ci_low"])
+    assert math.isnan(out[0]["detection_cluster_diff_high"])
