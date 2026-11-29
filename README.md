@@ -254,6 +254,24 @@ class Selector(Protocol):
 
 Use `MapperSelector(fit_corpus, build_corpus_graph)` with the corpus adapters from `mapper_rag_audit.mapper`.
 
+## Stability study
+
+`experiments/stability.py` measures how much the questions the Mapper selector picks depend on the Mapper parameters (#8). It varies the lens (`pca`, `centroid`), the number of intervals (10, 15, 20) and the overlap (0.3, 0.5, 0.7), runs the selector on 30 ingestions (3 trap types, seeds 0 to 9, 20 chunks each), and compares each setting with the default on the same ingestion. The measures are in `mapper_rag_audit.stability`:
+
+- detection rate, the #7 metric: broken questions inside the selection, pooled over the ingestions;
+- target rate: the questions the traps were written against inside the selection, pooled the same way. It is a denser signal, because the 30 ingestions break only 14 questions;
+- Jaccard of the selection with the default's selection at the same budget;
+- region Jaccard: the same on the whole candidate sets, independent of the budget, next to its expected value for two random sets of the same sizes.
+
+```bash
+python experiments/stability.py               # about 20 minutes on 9 processes
+python experiments/stability.py --plot-only   # redraw the tables and the figure from the CSV
+```
+
+The ingestions it uses are those of `make_ingestions.py` in `data/ingestions/`; any that are missing are generated first. It writes `results/stability/` (`runs.csv`, `summary.csv`, `table.md`, `heatmap.png`), plus `report/figures/stability_heatmap.pdf` and `report/figures/stability_table.tex` for the report. The interpretation is in `report/chapters/stability.tex`.
+
+The target counts barely change across the 18 settings: at a budget of 10% of the questions, every setting selects 34–46% of the targets, against an expected 10% for a random selection. The 14 broken questions are too few to rank the settings by detection (bootstrap intervals over the ingestions in `summary.csv`); only the PCA lens with overlap 0.7 detects clearly fewer than the default at 10%. Which questions are selected changes more. The candidate sets share 49–71% of their questions with the default's (0.31–0.59 expected for random sets of the same sizes), and the 30 selected questions 29–49% (0.09 expected).
+
 ## Baselines
 
 Mapper is compared with three simpler selectors in `mapper_rag_audit.baselines`. They follow the same conventions as the Mapper selector:
@@ -282,6 +300,7 @@ Run every command from the repository root, inside the environment set up in [Ru
 | 100-seed robustness table, from the committed runs | `python experiments/robustness.py` | `report/figures/robustness_table.tex` |
 | Check without the three most frequent questions | `python experiments/robustness.py --without 1049 1196 1197` | printed |
 | Main table and figure, redrawn from the committed runs | `python experiments/main_experiment.py --plot-only` | `report/figures/main_experiment.pdf`, `report/figures/main_results_table.tex`, `results/main_experiment/` |
+| Stability table and heatmap, redrawn from the committed runs | `python experiments/stability.py --plot-only` | `report/figures/stability_table.tex`, `report/figures/stability_heatmap.pdf`, `results/stability/` |
 
 **After `python experiments/prepare_data.py`:**
 
@@ -291,6 +310,7 @@ Run every command from the repository root, inside the environment set up in [Ru
 | Questions that already fail, for several k | `python experiments/baseline_failures.py` | printed |
 | Mapper settings table | `python experiments/mapper_settings.py` | printed |
 | Mapper graph of SciFact and its HTML view | `python experiments/build_mapper_graph.py` | `data/mapper/` |
+| Stability study: 18 Mapper settings on 30 ingestions (about 20 minutes on 9 processes) | `python experiments/stability.py` | `results/stability/` and the table and figure above |
 
 `--plot-only` gives the committed numbers exactly. A full run on another machine can differ from them by a few counts: one of ours repeated its own results run after run, yet found one broken question fewer for Mapper on the `mix` traps at budget 60. We have not identified the cause.
 
