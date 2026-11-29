@@ -1,20 +1,21 @@
 \section{Discussion and limitations}
 \label{sec:discussion}
 
-\paragraph{Why Mapper loses.}
-Mapper marks whole regions of the corpus. Many questions in a region get the
+\paragraph{Why Mapper may lose.}
+A likely reason, not tested: Mapper marks whole regions of the corpus. Many questions in a region get the
 same score, so a small budget cuts through a tie and can leave broken questions
 out. Nearest neighbours ranks each question by cosine similarity to the new
 chunks, which is how retrieval itself works, and the traps are built that way
-too. k-means depends on the number of clusters, which we matched to Mapper's
-number of nodes.
+too. k-means depends on the number of clusters, which we matched, as a
+heuristic, to Mapper's number of nodes.
 
 \paragraph{What the theory does not cover.}
 The guarantees of Section~\ref{sec:mapper} are about topological summaries, not
 about lists of questions. The stability theorem bounds the effect of changing the
 lens with a fixed cover~\cite[Thm.~5.2 and Sec.~6]{carriere2018structure},
-while we change the lens and the cover. Our covers with overlap 0.5 and 0.7 and
-our average-linkage clustering also break its assumptions. So the stability
+while we change the lens and the cover. Our covers
+with overlap 0.5 and 0.7 also break its assumptions, and our average-linkage
+clustering falls outside Theorem~\ref{thm:cmo}, which assumes single linkage. So the stability
 results are measurements, not theory.
 
 \paragraph{Scope and cost.}

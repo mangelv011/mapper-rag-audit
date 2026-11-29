@@ -102,9 +102,9 @@ broken by question id.
 
 \paragraph{Mapper graph diff.}
 The Mapper graph (Section~\ref{sec:mapper}) is built with
-KeplerMapper~\cite{vanveen2019kepler}. Its settings come from measurements, not
-theory: the first principal component as lens (linear, so it applies to new
-chunks); 15 intervals (in a simulated ingestion they changed 20 nodes without
+KeplerMapper~\cite{vanveen2019kepler}. No setting follows from
+theory. The lens, the first principal component, is a practical choice (linear,
+so it applies to new chunks). The others come from measurements: 15 intervals (in a simulated ingestion they changed 20 nodes without
 new chunks, against 28 with 10 and 41 with 20); 50\% overlap (about half the
 connected components of 30\%); and average linkage on cosine distance cut at
 0.27 (2.4\% of chunks alone, no node above 4\% of the corpus). The graph has

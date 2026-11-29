@@ -246,11 +246,12 @@ the range of Theorem~\ref{thm:cmo}. KeplerMapper~2.1.0 uses closed intervals of
 length $r=0.098$ starting $r/2$ apart, so the cover is neither minimal nor a
 gomic, and Theorem~\ref{thm:convergence} and the stability theorem do not apply.
 Intervals $i$ and $i+2$ share an endpoint; no chunk falls on one (the closest
-is $1.6\times10^{-6}$ away) and the nerve has no triangle. We use the ordinary
+is $1.6\times10^{-6}$ away) and the nerve has no triangle (observed on SciFact,
+not guaranteed in general). As a practical choice we use the ordinary
 Mapper graph, which can lose loops that $\bar M_f$ keeps, and average linkage,
 while the theorems assume single linkage: text embeddings have no empty space
-between topics (median cosine distance $0.14$ to the nearest neighbour, $0.37$
+between topics (observed: median cosine distance $0.14$ to the nearest neighbour, $0.37$
 between random chunks), so single linkage leaves 52\% of the chunks alone at
-$0.14$ and chains 20\% of the corpus into one node at $0.20$. In short, the
+$0.14$ and chains 20\% of the corpus into one node at $0.20$ (observed). In short, the
 theorems explain what the cover and the overlap control, but guarantee nothing
 about our graph.
