@@ -1,25 +1,22 @@
 \section{Related work}
 \label{sec:related}
 
-\paragraph{Mapper and TDA on text.}
-Mapper builds a graph from a lens function, an overlapping cover of its
-range and a clustering of each preimage~\cite{singh2007topological}.
-Rathore et al.~\cite{rathore2023topobert} apply Mapper to the embeddings of
-fine-tuned BERT models to see how fine-tuning changes them.
-KeplerMapper~\cite{vanveen2019kepler} and
-tda-mapper~\cite{simi2025tdamapper} are maintained Python implementations.
+\paragraph{Mapper.}
+Mapper builds a graph from three choices: a function on the data (the
+\emph{lens}), a cover of its values by overlapping intervals, and a clustering
+of the points in each interval~\cite{singh2007topological}.
+KeplerMapper~\cite{vanveen2019kepler} and tda-mapper~\cite{simi2025tdamapper}
+implement it in Python.
 
-\paragraph{Mapper on RAG corpora.}
-Prior work applies Mapper to embedding spaces of language
-models~\cite{rathore2023topobert}. We compare the corpus before and after
-an ingestion; we found no prior work that uses Mapper to choose which RAG
-test questions to re-run.
+\paragraph{Mapper on text embeddings.}
+Rathore et al.~\cite{rathore2023topobert} apply Mapper to BERT embeddings to
+see how fine-tuning changes them. We compare a corpus before and after an
+ingestion. We found no prior work that uses Mapper to choose which RAG test
+questions to re-run.
 
 \paragraph{Regression test selection.}
-To cut the cost of re-running a test suite, regression testing
-\emph{minimises}, \emph{selects} or \emph{prioritises}
-tests~\cite{yoo2012regression}. Rothermel and Harrold~\cite{rothermel1997safe}
-select tests safely by comparing control-flow graphs of the old and new
-program. In our case the data changes, not the code, and the Mapper
-graphs before and after the ingestion take the place of the control-flow
-graphs.
+To make re-testing cheaper, software engineering \emph{minimises},
+\emph{selects} or \emph{prioritises} tests~\cite{yoo2012regression}. Rothermel
+and Harrold~\cite{rothermel1997safe} select tests by comparing control-flow
+graphs of the old and new program. In our case the data changes, not the code,
+and we compare Mapper graphs instead.
