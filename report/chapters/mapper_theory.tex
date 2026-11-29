@@ -43,7 +43,7 @@ cover), then $X$ is homotopy equivalent to $N(\mathcal{U})$.
 \end{theorem}
 
 Mapper covers often fail this condition: two clusters can overlap in
-two separate pieces, the nerve draws only one edge, and the loop is lost
+two or more pieces, the nerve draws only one edge, and the loop is lost
 (Figure~\ref{fig:toy-bad}, top). The \emph{MultiNerve Mapper} keeps one
 edge per piece~\cite[Sec.~3]{carriere2018structure}.
 
@@ -113,8 +113,8 @@ $d_{\mathcal{I}}\bigl(\mathrm{Dg}(M_f),\mathrm{Dg}(M_{f'})\bigr)
 \le\|f-f'\|_\infty$.
 \end{theorem}
 
-In words: a small change of the lens gives a small change of the graph's
-features. For a gomic of granularity at most $\varepsilon$ the paper
+In words: a small change of the lens moves each
+feature little, but features close to a staircase can appear or vanish. For a gomic of granularity at most $\varepsilon$ the paper
 relates the two distances
 by~\cite[Thm.~5.2, Eqs.~(9)--(10)]{carriere2018structure}
 \begin{align*}

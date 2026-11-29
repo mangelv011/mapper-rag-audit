@@ -97,7 +97,9 @@ is the work a selector tries to avoid.
 A \emph{selector} receives both corpora, the questions and a budget $b$, and
 returns at most $b$ questions, the most likely broken first. A smaller budget
 therefore takes the start of the same list. A chunk is \emph{new} if its id is
-not in $C$ or its text changed. Remaining ties are broken by question id.
+not in $C$ or its text changed. The
+\emph{candidates} are the questions with a correct chunk. Remaining ties are
+broken by question id.
 
 \paragraph{Mapper graph diff.}
 The Mapper graph (Section~\ref{sec:mapper}) is built with
@@ -125,7 +127,7 @@ cover accepts these fixed limits, and because tda-mapper requires
 
 Each node after the ingestion is matched to the earlier node that shares most
 old chunks with it (highest Jaccard index). A node is \emph{affected} if it
-(1) contains a new chunk, (2) has a new edge, (3) comes from a node that split,
+(1) contains a new chunk, (2) has an edge whose matched nodes had none before, (3) comes from a node that split,
 or (4) comes from nodes that merged. Each rule can be switched off. We
 \emph{mark} the affected nodes and their neighbours, and select the questions
 with a correct chunk in a marked node: affected nodes before neighbours, then
@@ -140,7 +142,7 @@ Three baselines show what the graph adds.
     restarts), assigns every chunk of $C \cup N$ to the nearest centre and ranks
     questions by the new chunks in the cluster of their correct chunk. This is
     Mapper's ordering without the graph. It uses as many clusters as Mapper has
-    nodes, to compare fairly.
+    nodes, a heuristic to compare fairly.
   \item \emph{Nearest neighbours} takes the $m = 10$ old chunks most similar to
     each new chunk and ranks the questions whose correct chunk is among them by
     that similarity. We set $m = 2k$ as a margin, since the neighbours of a

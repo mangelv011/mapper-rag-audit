@@ -25,7 +25,9 @@ Ten seeds break few questions, so we repeated the experiment with seeds 0 to
 rule after seeing seeds 0 to 9 and before running seeds 10 to 99: Mapper is
 \emph{worse} than a baseline at a budget only if the whole 95\% bootstrap
 interval (resampling seeds) of the difference in pooled detection rate is below
-zero. We read ``above'' the same way, with the whole interval above zero.
+zero. The rule only
+defines \emph{worse}; we read ``above'' by mirroring it (the whole interval
+above zero), which was not part of the rule fixed in advance.
 
 Table~\ref{tab:robustness} shows the result: at all three budgets Mapper is
 worse than nearest neighbours and k-means, and above random.
@@ -35,7 +37,7 @@ worse than nearest neighbours and k-means, and above random.
 \paragraph{Limits.}
 Only ten different questions ever break, and three of them account for most
 break events. The results therefore hold for these questions and this trap
-generator, not for other questions. The traps are synthetic and built next to
+generator, and say nothing about other questions. The traps are synthetic and built next to
 each correct chunk, which may favour nearest neighbours.
 
 \paragraph{Two checks added after seeing the data.}
