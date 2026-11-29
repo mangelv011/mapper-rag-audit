@@ -294,17 +294,15 @@ def plot_heatmap(summary: list[dict], budget: int, paths: list[Path]) -> None:
         ("detection_rate", "Detection rate"),
         ("target_rate", "Target questions selected"),
         ("jaccard_mean", "Jaccard with the default"),
-        ("region_jaccard_mean", "Region Jaccard (all candidates)"),
+        ("region_jaccard_mean", "Region Jaccard"),
     ]
     by_key = {
         (r["lens"], r["n_intervals"], r["overlap"]): r for r in summary if r["budget"] == budget
     }
-    fig, axes = plt.subplots(
-        len(LENSES), len(metrics), figsize=(12.5, 5.6), constrained_layout=True
-    )
+    fig, axes = plt.subplots(len(metrics), len(LENSES), figsize=(6.4, 7.6), constrained_layout=True)
     for i, lens in enumerate(LENSES):
         for j, (metric, title) in enumerate(metrics):
-            ax = axes[i, j]
+            ax = axes[j, i]
             grid = np.array(
                 [[by_key[(lens, n, o)][metric] for o in OVERLAPS] for n in INTERVALS], dtype=float
             )
@@ -330,12 +328,11 @@ def plot_heatmap(summary: list[dict], budget: int, paths: list[Path]) -> None:
             ax.tick_params(length=0, labelsize=8, colors="#555555")
             for spine in ax.spines.values():
                 spine.set_visible(False)
-            if i == 0:
-                ax.set_title(title, fontsize=10)
-            if i == len(LENSES) - 1:
+            ax.set_title(f"{title}, {lens} lens", fontsize=10)
+            if j == len(metrics) - 1:
                 ax.set_xlabel("overlap", fontsize=9, color="#555555")
-            if j == 0:
-                ax.set_ylabel(f"{lens} lens\nintervals", fontsize=9, color="#555555")
+            if i == 0:
+                ax.set_ylabel("intervals", fontsize=9, color="#555555")
     fig.colorbar(image, ax=axes, shrink=0.8, aspect=30).ax.tick_params(labelsize=8)
     fig.suptitle(
         f"Mapper selection at a budget of {budget} questions (outlined: default setting)",

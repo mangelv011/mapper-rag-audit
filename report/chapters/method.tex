@@ -7,7 +7,7 @@ the defaults in the code.
 
 \begin{figure}[htbp]
   \centering
-  \resizebox{\linewidth}{!}{%
+  \resizebox{0.95\linewidth}{!}{%
   \begin{tikzpicture}[
       node distance=6mm and 6mm,
       box/.style={draw, rounded corners, align=center, font=\small,
@@ -58,12 +58,11 @@ the defaults in the code.
 
 We use the SciFact test split~\cite{wadden2020scifact} in the BEIR
 format~\cite{thakur2021beir}: 5,183 abstracts and 300 questions with 339
-relevance judgments. A chunk is the title, a line break and a run of whole
-sentences of one abstract, never longer than the model's limit of 512 tokens.
-The 455 abstracts that do not fit are cut into the fewest chunks that fit,
-with sentences packed evenly. This gives 5,658 chunks. The correct chunks
-$R(q)$ of a question are all chunks of its relevant documents, and every
-question has at least one.
+relevance judgments. A chunk is the title plus whole sentences of one abstract, at most 512 tokens;
+each of the 455 abstracts that
+do not fit is cut into the fewest chunks that fit, with sentences packed
+evenly, giving 5,658 chunks. The
+correct chunks $R(q)$ are all chunks of the relevant documents.
 
 Chunks and questions are embedded with
 \texttt{bge-small-en-v1.5}~\cite{xiao2024cpack} (pinned revision, 384
@@ -103,27 +102,15 @@ broken by question id.
 
 \paragraph{Mapper graph diff.}
 The Mapper graph (Section~\ref{sec:mapper}) is built with
-KeplerMapper~\cite{vanveen2019kepler}. None of its four settings follows
-from the theory:
-\begin{itemize}
-  \item \emph{Lens}: the first principal component of the embeddings. A
-    practical choice: it is linear, so it applies unchanged to new chunks.
-  \item \emph{Intervals}: 15. Measured: in a simulated ingestion it changed
-    the fewest nodes that hold no new chunk (20, against 28 with 10
-    intervals and 41 with 20).
-  \item \emph{Overlap}: 50\%. Measured: against 30\%, it roughly halves the
-    number of connected components.
-  \item \emph{Clustering}: average linkage on cosine distance, cut at 0.27.
-    Measured: it leaves 2.4\% of the chunks alone in a node and no node
-    holds more than 4\% of the corpus.
-\end{itemize}
-The paragraph ``From the circle to the corpus'' in Section~\ref{sec:toy}
-explains why the theorems do not cover the resulting graph. On SciFact it
-has 1,761 nodes and 2,225 edges. The lens and the cover are fitted on $C$
-and reused for $C \cup N$, since refitting would move every interval. We
-chose KeplerMapper over tda-mapper~\cite{simi2025tdamapper} because its
-cover accepts these fixed limits, and because tda-mapper requires
-\texttt{numpy<2}, which conflicts with the rest of the environment.
+KeplerMapper~\cite{vanveen2019kepler}. No setting follows from
+theory. The lens, the first principal component, is a practical choice (linear,
+so it applies to new chunks). The others come from measurements: 15 intervals (in a simulated ingestion they changed 20 nodes without
+new chunks, against 28 with 10 and 41 with 20); 50\% overlap (about half the
+connected components of 30\%); and average linkage on cosine distance cut at
+0.27 (2.4\% of chunks alone, no node above 4\% of the corpus). The graph has
+1,761 nodes and 2,225 edges. The lens and cover are fitted on $C$ and reused
+for $C \cup N$. We did not use tda-mapper~\cite{simi2025tdamapper}, which needs
+\texttt{numpy<2}.
 
 Each node after the ingestion is matched to the earlier node that shares most
 old chunks with it (highest Jaccard index). A node is \emph{affected} if it

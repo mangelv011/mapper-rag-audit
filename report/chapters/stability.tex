@@ -1,40 +1,35 @@
 \subsection{Stability under changes of the Mapper parameters}
 \label{sec:stability}
 
-Across 18 settings on the same 30 ingestions, at budget 30 Mapper
-recovers 33.7--46.5\% of trap targets (39.2\% at the default, 10\%
-expected under uniform sampling). Detection varies more across the grid,
-with 2--10 of the 14 break events found at that budget
-(Table~\ref{tab:stability}).
+Do the results depend on Mapper's settings? We re-ran it with 18 settings (two
+lenses, three interval counts, three overlaps) on the same 30 ingestions.
 
-\paragraph{Uncertainty.}
-The default detects 8/14 at budget 30 (95\% interval 27--82\%, resampling
-ingestions). In the paired comparisons at that budget, the three PCA
-settings with overlap 0.7 detect 2--4 events and their ingestion-level
-intervals lie below zero. PCA with 15 intervals and overlap 0.7 goes
-from 2/14 at budget 30 to 11/14 at 60, so the larger budget recovers
-breaks that were lower in its ranking. Because a seed's three trap types
-share targets, we repeated the paired bootstrap from the run CSV with
-whole seeds (10,000 draws, seed 0). All intervals against the default
-then include zero. These are exploratory, pointwise comparisons.
+\paragraph{Detection.}
+At budget 30, the 18 settings find between 2 and 10 of the 14 break events; the
+default finds 8 (Table~\ref{tab:stability}). They select 33.7--46.5\% of the
+target questions (default 39.2\%), well above the 10\% expected at random. The
+three PCA settings with overlap 0.7 look worse, but this is not conclusive:
+when we resample whole seeds, which is the fair unit because the three trap
+types of a seed share their targets, no setting differs clearly from the
+default.
 
-\paragraph{Candidate regions and ranked lists.}
-The mean region size grows from 112--185 candidates at overlap 0.3 to
-253--268 at overlap 0.7. The observed region Jaccard with the default is
-0.49--0.71 across alternative settings. At overlap 0.7 it is 0.68--0.71,
-while two uniform random sets of the same sizes already give an
-expected 0.57--0.59. At budget 30, the mean Jaccard of the selected
-lists is 0.36--0.49 for alternative PCA settings and 0.29--0.35 for the
-centroid lens (Figure~\ref{fig:stability}). Two independent uniform lists
-of 30 from a common pool of 190 candidates would have an expected
-Jaccard of about 0.09.
+\paragraph{Selected questions.}
+Which questions get picked changes much more. We compare two selections with the
+Jaccard index (shared questions divided by all questions in either). At budget
+30, the lists of other settings overlap the default's by 0.36--0.49 with the
+PCA lens and 0.29--0.35 with the centroid lens (Figure~\ref{fig:stability});
+random lists would give about 0.09. Before the budget cut, the sets of marked
+questions overlap by 0.49--0.71. Larger overlap marks more questions (112--185
+at overlap 0.3, 253--268 at 0.7), so some of that agreement is expected by
+chance: 0.31--0.59 across settings, and 0.57--0.59 at overlap 0.7.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/stability_heatmap.pdf}
-  \caption{Stability at budget 30 for each lens, interval count and
-  overlap. The outline marks the default. Selection and region Jaccard
-  compare the budgeted lists and the full candidate sets, respectively.}
+  \includegraphics[width=0.85\linewidth]{figures/stability_heatmap.pdf}
+  \caption{The 18 Mapper settings at budget 30, by lens, number of intervals
+  and overlap; the outlined cell is the default. The rows show events found,
+  target questions selected, and Jaccard overlap with the default's selected
+  list and with its full set of marked questions.}
   \label{fig:stability}
 \end{figure}
 
@@ -52,8 +47,8 @@ Jaccard of about 0.09.
     60 & 8--13 & 11 & 63.5--79.3 & 70.3 \\
     \hline
   \end{tabular}
-  \caption{Ranges over the 18 Mapper settings and the default values.
-  Setting-level results and paired intervals are in
+  \caption{Lowest and highest value over the 18 Mapper settings, and the
+  default's value, at each budget. All settings and their intervals are in
   \texttt{results/stability/summary.csv}.}
   \label{tab:stability}
 \end{table}
