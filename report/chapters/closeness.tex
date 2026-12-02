@@ -9,39 +9,39 @@ passage in the original embedding space. The Mapper filter still requires a
 reference passage in a marked node. We test two ways of using this score:
 
 \begin{itemize}
-  \item \emph{Mapper, affected nodes first} keeps the original priority for
+  \item \emph{Mapper: affected nodes first, then cosine} keeps the original priority for
     questions in directly affected nodes over those in neighbouring nodes.
     Within each tier it orders by similarity, then by the original count of
     new passages, then by question ID.
-  \item \emph{Mapper, similarity only} orders all Mapper candidates by the
+  \item \emph{Mapper: rank by cosine} orders all Mapper candidates by the
     similarity score, with ties resolved by question ID.
 \end{itemize}
 
 The first variant can reorder questions with different new-passage counts.
-The second also drops the priority for directly affected nodes. Two controls
-use the cosine similarity of the question itself to the nearest new passage,
-either with Mapper's filter and affected-node priority or across all questions.
+The second orders the marked candidates in a single list.
 
 \begin{table}[htbp]
   \centering
   \small
-  \begin{tabular}{lrrr}
+  \caption{Break events detected out of 232 across 300 ingestions. Each column gives
+  the maximum number of questions re-tested per ingestion. Both cosine
+  variants select candidates with Mapper and score them by the similarity
+  between their reference passages and the new passages.}
+  \label{tab:closeness}
+  \smallskip
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lccc@{}}
     \hline
-    & \multicolumn{3}{c}{Break events detected out of 232} \\
-    Ranking & 15 & 30 & 60 \\
+    Method & 15 questions & 30 questions & 60 questions \\
     \hline
-    Original Mapper & 52 & 142 & 195 \\
-    Mapper, affected nodes first & 169 & 207 & 212 \\
-    Mapper, similarity only & 171 & 213 & 221 \\
-    Nearest neighbours & 171 & 215 & 216 \\
+    Mapper (original ranking) & 52 & 142 & 195 \\
+    Mapper: affected nodes first, then cosine & 169 & 207 & 212 \\
+    \textbf{Mapper: rank by cosine} & \textbf{171} & \textbf{213} & \textbf{221} \\
+    \hline
+    Nearest neighbours (kNN) & 171 & 215 & 216 \\
     k-means & 149 & 212 & 216 \\
-    Question similarity with Mapper & 40 & 84 & 111 \\
-    Question similarity across all questions & 37 & 83 & 90 \\
     \hline
   \end{tabular}
-  \caption{Detection by ranking and budget on the 300 ingestions. The k-means
-  counts come from the corresponding runs in Table~\ref{tab:robustness}.}
-  \label{tab:closeness}
 \end{table}
 
 Keeping affected nodes first and ranking by passage similarity improves the
@@ -54,11 +54,12 @@ by 3.4 points (95\% interval: $[-6.3,-0.8]$).
 Ranking by passage similarity alone within the marked regions gets close to
 nearest neighbours at all three budgets. It finds five more events at budget
 60, a difference of +2.2 points (95\% interval: $[-1.2,+5.6]$). The paired
-interval includes zero at each budget. Ranking by question similarity
-detects fewer events than ranking by evidence similarity with the Mapper
-filter in this setup.
+interval includes zero at each budget. Two controls score the question
+itself against the nearest new passage. At budgets 15, 30 and 60, this found
+40, 84 and 111 events with Mapper's filter and affected-node priority, and
+37, 83 and 90 when ranking all questions.
 
-In an additional paired comparison with k-means, the similarity-only Mapper
+Using the k-means runs from Table~\ref{tab:robustness}, the cosine-only Mapper
 ranking leads by 9.5 points at budget 15 (95\% interval: $[+0.4,+18.5]$).
 The intervals include zero at budgets 30 and 60. On seeds 10--99 alone,
 the budget-15 difference is +7.8 points (95\% interval: $[-1.4,+17.1]$).
