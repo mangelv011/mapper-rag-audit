@@ -1,13 +1,17 @@
 \section{Discussion and limitations}
 \label{sec:discussion}
 
-\paragraph{Why Mapper may lose.}
-A likely reason, not tested: Mapper marks whole regions of the corpus. Many questions in a region get the
-same score, so a small budget cuts through a tie and can leave broken questions
-out. Nearest neighbours ranks each question by cosine similarity to the new
-chunks, which is how retrieval itself works, and the traps are built that way
-too. k-means depends on the number of clusters, which we matched, as a
-heuristic, to Mapper's number of nodes.
+\paragraph{Why the rankings differ.}
+Mapper marks whole regions of the corpus. In the original ranking, many
+questions receive the same score, and the budget can cut through a tie.
+The follow-up shows that ordering Mapper candidates by evidence similarity
+recovers much of the gap to nearest neighbours. Its variants change the
+priority of similarity or the affected-node tier, so the improvement
+includes the effects of those changes. In the 30-ingestion check, a strict
+tie-break improves the original ranking, and giving similarity higher
+priority finds more events at budget 15. Evidence similarity may work well
+here because each trap is built from a reference passage. The number of
+k-means clusters was set to the number of nodes in Mapper's original graph.
 
 \paragraph{What the theory does not cover.}
 The guarantees of Section~\ref{sec:mapper} are about topological summaries, not

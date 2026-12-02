@@ -1,15 +1,15 @@
 \section{Conclusions}
 
-Does Mapper find the questions broken by an ingestion with fewer re-tests than
-simpler methods? \textbf{Not on this benchmark.}
-\begin{itemize}
-  \item Nearest neighbours and k-means find more broken questions at every
-    budget (Table~\ref{tab:robustness}).
-  \item Mapper beats random sampling, but at budgets 15 and 30 that lead depends
-    on three frequently broken questions.
-  \item What Mapper adds is a picture of where the corpus changed. The list of
-    questions depends on its settings and on how ties are broken
-    (Figure~\ref{fig:stability}).
-\end{itemize}
-Next steps: break ties by similarity, test more realistic corpus updates, and
-measure the total cost of selecting and re-testing.
+At the same review budget, nearest neighbours and k-means detect more break
+events than the original Mapper ranking. Its advantage over random sampling
+at budgets 15 and 30 depends on three frequently broken questions.
+
+The follow-up experiment shows that evidence similarity substantially
+improves Mapper's ranking. Using Mapper to select candidates and ranking
+them by similarity gives detection counts close to nearest neighbours.
+The benchmark leaves the relative performance of those two methods
+uncertain. Mapper also supplies a graph of the changed corpus regions, and
+its candidate list depends on the graph settings.
+
+The next steps are to test on real corpus updates and measure the total
+cost of building the graph, ranking candidates and re-running questions.

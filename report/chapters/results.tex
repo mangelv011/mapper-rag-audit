@@ -1,8 +1,8 @@
 \section{Results}
 \label{sec:results}
 
-\textbf{In short: Mapper finds fewer broken questions than nearest neighbours
-and k-means.} A \emph{budget} is the number of questions we may re-run (15, 30
+\textbf{The original Mapper ranking finds fewer broken questions than nearest
+neighbours and k-means.} A \emph{budget} is the number of questions we may re-run (15, 30
 or 60 of 300). A \emph{break event} is one question broken by one ingestion.
 
 With 10 seeds, 11 of the 30 ingestions break at least one question, for 14
@@ -32,8 +32,8 @@ rest, we fixed this rule: Mapper is \emph{worse} than a baseline if the whole
 is below zero. We call it better if the whole interval is above zero; we added
 this second half later.
 
-At all three budgets, Mapper is worse than nearest neighbours and k-means, and
-better than random.
+At all three budgets, the original Mapper ranking is worse than nearest
+neighbours and k-means, and better than random.
 
 \input{figures/robustness_table}
 
