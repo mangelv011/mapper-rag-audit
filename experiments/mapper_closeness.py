@@ -25,29 +25,26 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-import numpy as np
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from main_experiment import ensure_ingestions  # noqa: E402
-
-from mapper_rag_audit.baselines import (  # noqa: E402
+from main_experiment import ensure_ingestions
+from mapper_rag_audit.baselines import (
     NearestNeighboursSelector,
     _unit_rows,
     candidates,
     new_chunk_rows,
 )
-from mapper_rag_audit.data import Corpus, load_corpus  # noqa: E402
-from mapper_rag_audit.experiment import (  # noqa: E402
+from mapper_rag_audit.data import Corpus, load_corpus
+from mapper_rag_audit.experiment import (
     ExperimentRun,
     export_runs_csv,
     load_runs_csv,
     rank_selector_with_scores,
     score_ranking,
 )
-from mapper_rag_audit.graph_diff import Rules, diff_graphs  # noqa: E402
-from mapper_rag_audit.mapper import MapperConfig, build_corpus_graph, fit_corpus  # noqa: E402
-from mapper_rag_audit.robustness import difference_interval  # noqa: E402
-from mapper_rag_audit.traps import TRAP_TYPES, default_ingestion_dir, load_ingestion  # noqa: E402
+from mapper_rag_audit.graph_diff import Rules, diff_graphs
+from mapper_rag_audit.mapper import MapperConfig, build_corpus_graph, fit_corpus
+from mapper_rag_audit.robustness import difference_interval
+from mapper_rag_audit.traps import TRAP_TYPES, default_ingestion_dir, load_ingestion
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BUDGETS = [15, 30, 60]
@@ -192,7 +189,9 @@ def main() -> None:
             for i, rs in enumerate(ex.map(_run_one, jobs), 1):
                 runs.extend(rs)
                 if i % 10 == 0 or i == len(jobs):
-                    print(f"  {i}/{len(jobs)} ingestions, {time.perf_counter() - t0:.0f}s", flush=True)
+                    print(
+                        f"  {i}/{len(jobs)} ingestions, {time.perf_counter() - t0:.0f}s", flush=True
+                    )
         args.results_dir.mkdir(parents=True, exist_ok=True)
         export_runs_csv(runs, runs_csv)
     runs = load_runs_csv(runs_csv)
