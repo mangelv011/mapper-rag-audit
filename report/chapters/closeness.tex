@@ -1,0 +1,81 @@
+\subsection{Ranking Mapper candidates by cosine similarity}
+\label{sec:closeness}
+
+We ran a follow-up experiment after examining the original results. It
+reuses the 300 ingestions from the 100-seed study, the default Mapper graph
+settings and the same three budgets. For each question, we compute the
+highest cosine similarity between any of its reference passages and any new
+passage in the original embedding space. The Mapper filter still requires a
+reference passage in a marked node. We test two ways of using this score:
+
+\begin{itemize}
+  \item \emph{Mapper: affected nodes first, then cosine} keeps the original priority for
+    questions in directly affected nodes over those in neighbouring nodes.
+    Within each tier it orders by similarity, then by the original count of
+    new passages, then by question ID.
+  \item \emph{Mapper: rank by cosine} orders all Mapper candidates by the
+    similarity score, with ties resolved by question ID.
+\end{itemize}
+
+The first variant can reorder questions with different new-passage counts.
+The second orders the marked candidates in a single list.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Break events detected out of 232 across 300 ingestions. Each column gives
+  the maximum number of questions re-tested per ingestion. Both cosine
+  variants select candidates with Mapper and score them by the similarity
+  between their reference passages and the new passages.}
+  \label{tab:closeness}
+  \smallskip
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lccc@{}}
+    \hline
+    Method & 15 questions & 30 questions & 60 questions \\
+    \hline
+    Mapper (original ranking) & 52 & 142 & 195 \\
+    Mapper: affected nodes first, then cosine & 169 & 207 & 212 \\
+    \textbf{Mapper: rank by cosine} & \textbf{171} & \textbf{213} & \textbf{221} \\
+    \hline
+    Nearest neighbours (kNN) & 171 & 215 & 216 \\
+    k-means & 149 & 212 & 216 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+Keeping affected nodes first and ranking by passage similarity improves the
+original Mapper ranking at all three budgets. The paired differences are
++50.4, +28.0 and +7.3 percentage points at budgets 15, 30 and 60,
+respectively, with 95\% bootstrap intervals over seeds above zero in all
+three comparisons. At budget 30 this variant still trails nearest neighbours
+by 3.4 points (95\% interval: $[-6.3,-0.8]$).
+
+Ranking by passage similarity alone within the marked regions gets close to
+nearest neighbours at all three budgets. It finds five more events at budget
+60, a difference of +2.2 points (95\% interval: $[-1.2,+5.6]$). The paired
+interval includes zero at each budget. Two controls score the question
+itself against the nearest new passage. At budgets 15, 30 and 60, this found
+40, 84 and 111 events with Mapper's filter and affected-node priority, and
+37, 83 and 90 when ranking all questions.
+
+Using the k-means runs from Table~\ref{tab:robustness}, the cosine-only Mapper
+ranking leads by 9.5 points at budget 15 (95\% interval: $[+0.4,+18.5]$).
+The intervals include zero at budgets 30 and 60. On seeds 10--99 alone,
+the budget-15 difference is +7.8 points (95\% interval: $[-1.4,+17.1]$).
+
+\paragraph{Exploratory controls on the original 30 ingestions.}
+We also tested a strict similarity tie-break, applied after the original
+affected-node priority and new-passage count. It finds 5, 11 and 12 of the 14
+events at budgets 15, 30 and 60, compared with 2, 8 and 11 for the original
+ranking. At budget 15, moving similarity ahead of the passage count finds
+10 events. As a second control, applying the same evidence-similarity score
+to all questions finds 11, 12 and 14 events, compared with 11, 12 and 13
+when restricted to Mapper candidates. These controls cover the 10 original
+seeds and leave the effect of the graph filter on other ingestions open.
+Their run-level results are in
+\texttt{results/mapper\_closeness/controls.csv}.
+
+The 100-seed experiment uses \texttt{experiments/mapper\_closeness.py}.
+Its run-level results and paired comparisons are in
+\texttt{results/mapper\_closeness\_100/}.
