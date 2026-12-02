@@ -1,0 +1,18 @@
+Seeds: 10 (0-9), ingestions: 30
+
+Break events detected (pooled over all ingestions), and targets selected:
+selector                              b=15                  b=30                  b=60
+mapper                2/14   14.3% t 20.5%  8/14   57.1% t 39.2% 11/14   78.6% t 70.3%
+mapper_close         10/14   71.4% t 49.0% 11/14   78.6% t 79.3% 12/14   85.7% t 83.3%
+mapper_close_only    11/14   78.6% t 53.2% 12/14   85.7% t 87.2% 13/14   92.9% t 88.2%
+mapper_qclose         3/14   21.4% t 49.2%  7/14   50.0% t 71.7%  8/14   57.1% t 79.8%
+nearest_neighbours   11/14   78.6% t 54.0% 12/14   85.7% t 98.2% 12/14   85.7% t 99.7%
+question_sim          2/14   14.3% t 55.5%  8/14   57.1% t 82.5%  9/14   64.3% t 90.3%
+
+Paired difference in detection rate, pp, 95% bootstrap over seeds:
+mapper_close - mapper:                    b=15:  +57.1 [ +25.0,  +81.8]   b=30:  +21.4 [  +0.0,  +70.0]   b=60:   +7.1 [  +0.0,  +16.7]
+mapper_qclose - mapper:                   b=15:   +7.1 [ -16.7,  +50.0]   b=30:   -7.1 [ -63.2,  +70.0]   b=60:  -21.4 [ -50.0,   +0.0]
+mapper_close - nearest_neighbours:        b=15:   -7.1 [ -16.7,   +0.0]   b=30:   -7.1 [ -16.7,   +0.0]   b=60:   +0.0 [  +0.0,   +0.0]
+mapper_qclose - nearest_neighbours:       b=15:  -57.1 [ -87.1,   +0.0]   b=30:  -35.7 [ -83.3,   +0.0]   b=60:  -28.6 [ -66.7,   +0.0]
+mapper_close_only - nearest_neighbours:   b=15:   +0.0 [  +0.0,   +0.0]   b=30:   +0.0 [  +0.0,   +0.0]   b=60:   +7.1 [  +0.0,  +40.0]
+mapper_qclose - question_sim:             b=15:   +7.1 [  +0.0,  +40.0]   b=30:   -7.1 [ -16.7,   +0.0]   b=60:   -7.1 [ -40.0,   +0.0]
